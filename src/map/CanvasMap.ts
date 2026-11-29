@@ -665,7 +665,7 @@ export class CanvasMap {
   private getTileUrl(z: number, x: number, y: number): string {
     const subdomains = ['a', 'b', 'c', 'd'];
     const sub = subdomains[Math.abs(x + y) % subdomains.length];
-    const style = this.isDark ? 'dark_all' : 'voyager';
+    const style = this.isDark ? 'dark_all' : 'light_all';
     const retina = this.dpr > 1.25 ? '@2x' : '';
     const keyParam = this.cartoApiKey
       ? `?key=${encodeURIComponent(this.cartoApiKey)}`
@@ -726,16 +726,17 @@ export class CanvasMap {
 
   private getMarkerColor(price: number): { fill: string; text: string } {
     if (this.isDark) {
-      // Tonos pastel suaves para modo oscuro
-      if (price <= this.p30) return { fill: '#6ee7b7', text: '#064e3b' }; // Menta pastel
-      if (price <= this.p55) return { fill: '#93c5fd', text: '#1e3a8a' }; // Azul cielo pastel
-      if (price <= this.p75) return { fill: '#fde68a', text: '#78350f' }; // Ámbar pastel
-      return { fill: '#fda4af', text: '#881337' }; // Rosa coral pastel
+      // Escala monocroma de alto contraste para modo oscuro (más barata = blanco puro)
+      if (price <= this.p30) return { fill: '#ffffff', text: '#0a0a0a' };
+      if (price <= this.p55) return { fill: '#d4d4d4', text: '#0a0a0a' };
+      if (price <= this.p75) return { fill: '#737373', text: '#ffffff' };
+      return { fill: '#404040', text: '#f5f5f5' };
     }
-    if (price <= this.p30) return { fill: '#059669', text: '#ffffff' };
-    if (price <= this.p55) return { fill: '#0284c7', text: '#ffffff' };
-    if (price <= this.p75) return { fill: '#d97706', text: '#ffffff' };
-    return { fill: '#e11d48', text: '#ffffff' };
+    // Escala monocroma de alto contraste para modo claro (más barata = negro puro)
+    if (price <= this.p30) return { fill: '#0a0a0a', text: '#ffffff' };
+    if (price <= this.p55) return { fill: '#525252', text: '#ffffff' };
+    if (price <= this.p75) return { fill: '#a3a3a3', text: '#171717' };
+    return { fill: '#e5e5e5', text: '#171717' };
   }
 
   private drawTileWithFallback(
@@ -778,8 +779,8 @@ export class CanvasMap {
     ctx.save();
     ctx.scale(this.dpr, this.dpr);
 
-    // Fondo suave (pastel oscuro o neutro Voyager)
-    ctx.fillStyle = this.isDark ? '#252d3d' : '#eae6df';
+    // Fondo monocromo neutro
+    ctx.fillStyle = this.isDark ? '#141414' : '#f2f2f2';
     ctx.fillRect(0, 0, this.width, this.height);
 
     if (this.paused) {
@@ -787,7 +788,7 @@ export class CanvasMap {
       return;
     }
 
-    // 1. Teselas CartoDB sin ctx.filter (máximo rendimiento 60fps)
+    // 1. Teselas CartoDB monocromas (60fps)
     const tileZoom = Math.max(0, Math.min(18, Math.floor(this.zoom + 0.15)));
     const scaleFactor = Math.pow(2, this.zoom - tileZoom);
     const scaledTileSize = TILE_SIZE * scaleFactor;
@@ -816,10 +817,10 @@ export class CanvasMap {
       }
     }
 
-    // Baño pastel suave en modo oscuro mediante un único rectángulo compuesto (60fps)
+    // Velo gris sutil en modo oscuro para legibilidad de calles sin tintes de color
     if (this.isDark) {
       ctx.globalCompositeOperation = 'screen';
-      ctx.fillStyle = 'rgba(72, 88, 118, 0.28)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
       ctx.fillRect(0, 0, this.width, this.height);
       ctx.globalCompositeOperation = 'source-over';
     }
@@ -828,7 +829,7 @@ export class CanvasMap {
     const halfW = this.width / 2;
     const halfH = this.height / 2;
 
-    // 2. Ubicación GPS del usuario
+    // 2. Ubicación GPS del usuario en blanco y negro
     if (this.userLocation) {
       const un = this.latLngToNorm(this.userLocation.lat, this.userLocation.lng);
       const ux = halfW + (un.x - centerNorm.x) * worldSize;
@@ -837,16 +838,16 @@ export class CanvasMap {
         ctx.beginPath();
         ctx.arc(ux, uy, 17, 0, Math.PI * 2);
         ctx.fillStyle = this.isDark
-          ? 'rgba(110, 231, 183, 0.25)'
-          : 'rgba(16, 185, 129, 0.22)';
+          ? 'rgba(255, 255, 255, 0.22)'
+          : 'rgba(10, 10, 10, 0.18)';
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(ux, uy, 7.5, 0, Math.PI * 2);
-        ctx.fillStyle = this.isDark ? '#6ee7b7' : '#059669';
+        ctx.fillStyle = this.isDark ? '#ffffff' : '#0a0a0a';
         ctx.fill();
         ctx.lineWidth = 2.5;
-        ctx.strokeStyle = '#ffffff';
+        ctx.strokeStyle = this.isDark ? '#0a0a0a' : '#ffffff';
         ctx.stroke();
       }
     }
@@ -904,8 +905,8 @@ export class CanvasMap {
         ctx.beginPath();
         ctx.arc(item.x, item.y, r + 6, 0, Math.PI * 2);
         ctx.fillStyle = this.isDark
-          ? 'rgba(248, 250, 252, 0.25)'
-          : 'rgba(15, 23, 42, 0.16)';
+          ? 'rgba(255, 255, 255, 0.22)'
+          : 'rgba(10, 10, 10, 0.16)';
         ctx.fill();
       }
 
@@ -917,9 +918,9 @@ export class CanvasMap {
       ctx.strokeStyle = item.isSelected
         ? this.isDark
           ? '#ffffff'
-          : '#0f172a'
+          : '#0a0a0a'
         : this.isDark
-          ? '#222938'
+          ? '#171717'
           : '#ffffff';
       ctx.stroke();
 
@@ -989,28 +990,30 @@ export class CanvasMap {
         this.drawRoundedRect(ctx, bx, by, boxW, boxH, 7);
         ctx.fillStyle = item.isSelected
           ? this.isDark
-            ? '#f8fafc'
-            : '#0f172a'
+            ? '#ffffff'
+            : '#0a0a0a'
           : this.isDark
-            ? 'rgba(34, 41, 56, 0.94)'
-            : 'rgba(255, 255, 255, 0.95)';
+            ? 'rgba(23, 23, 23, 0.94)'
+            : 'rgba(255, 255, 255, 0.96)';
         ctx.fill();
 
         ctx.lineWidth = 1.25;
         ctx.strokeStyle = item.isSelected
-          ? color.fill
+          ? this.isDark
+            ? '#e5e5e5'
+            : '#0a0a0a'
           : this.isDark
-            ? 'rgba(255,255,255,0.18)'
-            : 'rgba(15,23,42,0.12)';
+            ? 'rgba(255,255,255,0.22)'
+            : 'rgba(10,10,10,0.14)';
         ctx.stroke();
 
         ctx.fillStyle = item.isSelected
           ? this.isDark
-            ? '#0f172a'
+            ? '#0a0a0a'
             : '#ffffff'
           : this.isDark
             ? color.fill
-            : '#0f172a';
+            : '#0a0a0a';
         ctx.fillText(text, bx + 6, by + boxH / 2 + 0.5);
       }
     }
@@ -1019,8 +1022,8 @@ export class CanvasMap {
     ctx.font = '500 10px "Plus Jakarta Sans", sans-serif';
     ctx.textBaseline = 'bottom';
     ctx.fillStyle = this.isDark
-      ? 'rgba(226, 232, 240, 0.52)'
-      : 'rgba(15, 23, 42, 0.45)';
+      ? 'rgba(229, 229, 229, 0.5)'
+      : 'rgba(23, 23, 23, 0.45)';
     ctx.fillText('© CARTO © OpenStreetMap', 10, this.height - 8);
 
     ctx.restore();

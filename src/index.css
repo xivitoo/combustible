@@ -39,18 +39,19 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  filter: grayscale(100%) contrast(1.04);
 }
 
 .sheet-transition {
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Scroll nativo fluido y discreto */
+/* Scroll nativo fluido y discreto en escala de grises */
 .native-scroll {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.28) transparent;
+  scrollbar-color: rgba(115, 115, 115, 0.32) transparent;
 }
 
 .native-scroll::-webkit-scrollbar {
@@ -63,20 +64,20 @@
 }
 
 .native-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(100, 116, 139, 0.28);
+  background-color: rgba(115, 115, 115, 0.32);
   border-radius: 9999px;
 }
 
 .native-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(100, 116, 139, 0.45);
+  background-color: rgba(115, 115, 115, 0.5);
 }
 
 .dark .native-scroll {
-  scrollbar-color: rgba(148, 163, 184, 0.26) transparent;
+  scrollbar-color: rgba(163, 163, 163, 0.28) transparent;
 }
 
 .dark .native-scroll::-webkit-scrollbar-thumb {
-  background-color: rgba(148, 163, 184, 0.26);
+  background-color: rgba(163, 163, 163, 0.28);
 }
 
 @media (pointer: coarse) {

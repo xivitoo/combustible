@@ -461,24 +461,24 @@ export class AppController {
 
   private renderShell(): void {
     this.root.innerHTML = `
-      <div class="relative h-[100dvh] w-full overflow-hidden bg-slate-100 dark:bg-[#1e2432] lg:flex">
+      <div class="relative h-[100dvh] w-full overflow-hidden bg-neutral-100 dark:bg-[#0f0f0f] lg:flex">
         <!-- Panel lateral en Desktop / Hoja inferior en Móvil -->
         <aside
           id="sheet-container"
-          class="sheet-transition fixed inset-x-0 bottom-[64px] z-30 flex h-[calc(100dvh-204px)] flex-col rounded-t-3xl border-t border-slate-200/80 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-[#343e52] dark:bg-[#242c3c]/95 lg:static lg:inset-auto lg:h-full lg:w-[410px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-r lg:shadow-none"
+          class="sheet-transition fixed inset-x-0 bottom-[64px] z-30 flex h-[calc(100dvh-204px)] flex-col rounded-t-3xl border-t border-neutral-200 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:static lg:inset-auto lg:h-full lg:w-[410px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-r lg:shadow-none"
           style="transform: translateY(42%);"
         >
           <!-- Tirador móvil -->
           <div id="sheet-drag-handle" class="flex cursor-grab select-none flex-col items-center pt-2.5 pb-2 active:cursor-grabbing lg:hidden">
-            <div class="h-1.5 w-11 rounded-full bg-slate-300 dark:bg-[#49556d]"></div>
+            <div class="h-1.5 w-11 rounded-full bg-neutral-300 dark:bg-neutral-600"></div>
             <div class="mt-2 flex w-full items-center justify-between px-5">
-              <span id="sheet-header-title" class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">Explorar estaciones</span>
-              <span id="sheet-header-meta" class="text-xs text-slate-500 dark:text-slate-300 tabular-nums shrink-0"></span>
+              <span id="sheet-header-title" class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">Explorar estaciones</span>
+              <span id="sheet-header-meta" class="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0"></span>
             </div>
           </div>
 
           <!-- Cabecera Desktop: solo el logo, sin títulos ni descripciones -->
-          <div class="hidden lg:flex items-center border-b border-slate-200/80 px-5 py-3 dark:border-[#343e52]">
+          <div class="hidden lg:flex items-center border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
             <a href="./" aria-label="Combustible by XivIoT" class="inline-flex items-center">
               ${brandLogoImg('h-11 w-11 rounded-xl object-cover shadow-sm')}
             </a>
@@ -491,7 +491,7 @@ export class AppController {
           <nav
             id="tab-bar-desktop"
             aria-label="Navegación principal"
-            class="hidden lg:grid grid-cols-3 border-t border-slate-200/80 bg-white/95 dark:border-[#343e52] dark:bg-[#242c3c]/95"
+            class="hidden lg:grid grid-cols-3 border-t border-neutral-200 bg-white/95 dark:border-neutral-800 dark:bg-[#171717]/95"
           ></nav>
         </aside>
 
@@ -511,13 +511,13 @@ export class AppController {
               type="button"
               id="map-zoom-in"
               aria-label="Acercar mapa"
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/92 text-lg font-bold text-slate-800 shadow-md ring-1 ring-slate-900/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#242c3c]/92 dark:text-slate-100 dark:ring-white/10 dark:hover:bg-[#2e384d]"
+              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/92 text-lg font-bold text-neutral-900 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800"
             >+</button>
             <button
               type="button"
               id="map-zoom-out"
               aria-label="Alejar mapa"
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/92 text-lg font-bold text-slate-800 shadow-md ring-1 ring-slate-900/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#242c3c]/92 dark:text-slate-100 dark:ring-white/10 dark:hover:bg-[#2e384d]"
+              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/92 text-lg font-bold text-neutral-900 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800"
             >−</button>
           </div>
         </main>
@@ -526,7 +526,7 @@ export class AppController {
         <nav
           id="tab-bar-mobile"
           aria-label="Navegación principal"
-          class="pb-safe fixed inset-x-0 bottom-0 z-40 grid h-[calc(64px+env(safe-area-inset-bottom,0px))] grid-cols-3 items-center border-t border-slate-200/90 bg-white/95 backdrop-blur-xl dark:border-[#343e52] dark:bg-[#242c3c]/95 lg:hidden"
+          class="pb-safe fixed inset-x-0 bottom-0 z-40 grid h-[calc(64px+env(safe-area-inset-bottom,0px))] grid-cols-3 items-center border-t border-neutral-200 bg-white/95 backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:hidden"
         ></nav>
 
         <!-- Selector de provincia -->
@@ -570,13 +570,13 @@ export class AppController {
       : 'Cargando estación…';
 
     this.bootOverlayEl.className =
-      'fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-slate-50/96 backdrop-blur-md dark:bg-[#1e2432]/96';
+      'fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-50/96 backdrop-blur-md dark:bg-[#0f0f0f]/96';
     this.bootOverlayEl.innerHTML = `
       <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl shadow-lg">
         ${brandLogoImg('h-20 w-20 object-cover')}
       </div>
-      <div class="flex items-center gap-2.5 text-sm font-semibold text-slate-700 dark:text-slate-200">
-        <span class="h-4 w-4 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent dark:border-emerald-300 dark:border-t-transparent"></span>
+      <div class="flex items-center gap-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200">
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-neutral-900 border-t-transparent dark:border-white dark:border-t-transparent"></span>
         <span>${subtitle}</span>
       </div>
     `;
@@ -692,10 +692,10 @@ export class AppController {
           <button
             type="button"
             data-action="open-province"
-            class="pointer-events-auto flex min-h-[44px] max-w-[190px] items-center gap-1.5 rounded-xl bg-white/92 px-3.5 text-xs font-semibold text-slate-900 shadow-md ring-1 ring-slate-900/5 backdrop-blur-md transition hover:bg-white active:scale-[0.98] dark:bg-[#242c3c]/92 dark:text-slate-100 dark:ring-white/10 dark:hover:bg-[#2e384d] dark:active:bg-[#354057] sm:max-w-[240px] sm:text-sm"
+            class="pointer-events-auto flex min-h-[44px] max-w-[190px] items-center gap-1.5 rounded-xl bg-white/92 px-3.5 text-xs font-semibold text-neutral-950 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-[0.98] dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800 dark:active:bg-neutral-700 sm:max-w-[240px] sm:text-sm"
           >
             <span class="truncate">${escapeHtml(provLabel)}</span>
-            ${iconSvg('chevron-down', 'h-4 w-4 shrink-0 text-slate-500 dark:text-slate-300')}
+            ${iconSvg('chevron-down', 'h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400')}
           </button>
 
           <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
@@ -705,8 +705,8 @@ export class AppController {
               aria-label="Centrar en mi ubicación GPS"
               class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-md ring-1 backdrop-blur-md transition active:scale-95 ${
                 this.userLocation
-                  ? 'bg-emerald-600 text-white ring-emerald-500/40 hover:bg-emerald-700 dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200'
-                  : 'bg-white/92 text-slate-700 ring-slate-900/5 hover:bg-white dark:bg-[#242c3c]/92 dark:text-slate-200 dark:ring-white/10 dark:hover:bg-[#2e384d]'
+                  ? 'bg-neutral-900 text-white ring-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:ring-white dark:hover:bg-neutral-200'
+                  : 'bg-white/92 text-neutral-800 ring-black/10 hover:bg-white dark:bg-[#171717]/92 dark:text-neutral-200 dark:ring-white/15 dark:hover:bg-neutral-800'
               }"
             >
               ${iconSvg('locate', `h-5 w-5 ${this.gpsLoading ? 'animate-spin' : ''}`)}
@@ -716,7 +716,7 @@ export class AppController {
               type="button"
               data-action="toggle-theme"
               aria-label="Cambiar modo claro u oscuro"
-              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/92 text-slate-700 shadow-md ring-1 ring-slate-900/5 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#242c3c]/92 dark:text-amber-200 dark:ring-white/10 dark:hover:bg-[#2e384d]"
+              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/92 text-neutral-800 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800"
             >
               ${iconSvg(this.isDark ? 'sun' : 'moon', 'h-5 w-5')}
             </button>
@@ -726,7 +726,7 @@ export class AppController {
                 ? `<button
                     type="button"
                     data-action="install-pwa"
-                    class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-emerald-700 px-3 text-xs font-semibold text-white shadow-md transition hover:bg-emerald-800 active:scale-95 whitespace-nowrap dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+                    class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-neutral-900 px-3 text-xs font-semibold text-white shadow-md transition hover:bg-neutral-800 active:scale-95 whitespace-nowrap dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
                   >
                     ${iconSvg('download', 'h-4 w-4')}
                     <span class="hidden sm:inline">Instalar</span>
@@ -740,7 +740,7 @@ export class AppController {
         <div
           role="tablist"
           aria-label="Tipo de combustible"
-          class="pointer-events-auto grid grid-cols-4 gap-1 rounded-2xl bg-white/92 p-1 shadow-md ring-1 ring-slate-900/5 backdrop-blur-md dark:bg-[#242c3c]/92 dark:ring-white/10"
+          class="pointer-events-auto grid grid-cols-4 gap-1 rounded-2xl bg-white/92 p-1 shadow-md ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15"
         >
           ${PRIMARY_FUELS.map((f) => {
             const active = f.key === this.activeFuel;
@@ -752,8 +752,8 @@ export class AppController {
                 data-fuel="${f.key}"
                 class="min-h-[44px] rounded-xl px-1.5 text-center text-xs font-semibold transition whitespace-nowrap sm:text-sm ${
                   active
-                    ? 'bg-emerald-700 text-white shadow-sm dark:bg-emerald-300 dark:text-slate-900'
-                    : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-[#313b4f]'
+                    ? 'bg-neutral-900 text-white shadow-sm dark:bg-white dark:text-neutral-950'
+                    : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
                 }"
               >
                 ${f.label}
@@ -765,22 +765,20 @@ export class AppController {
         <!-- Estado Online / Offline (sin mencionar API) -->
         ${
           statusText
-            ? `<div class="pointer-events-auto flex items-center justify-between gap-2 self-start rounded-xl bg-white/92 px-3 py-1.5 text-xs font-medium shadow-sm ring-1 ring-slate-900/5 backdrop-blur-md dark:bg-[#242c3c]/92 dark:ring-white/10">
+            ? `<div class="pointer-events-auto flex items-center justify-between gap-2 self-start rounded-xl bg-white/92 px-3 py-1.5 text-xs font-medium shadow-sm ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15">
                 <span class="${
                   this.dataMode === 'online'
-                    ? 'text-emerald-700 dark:text-emerald-300'
-                    : this.dataMode === 'loading'
-                      ? 'text-slate-600 dark:text-slate-300'
-                      : 'text-amber-700 dark:text-amber-200'
+                    ? 'font-semibold text-neutral-900 dark:text-white'
+                    : 'text-neutral-600 dark:text-neutral-300'
                 }">${statusText}</span>
                 ${
                   this.dataMode === 'offline-empty' || this.dataMode === 'offline-cache'
-                    ? `<button type="button" data-action="retry-online" class="min-h-[28px] px-1 font-semibold text-emerald-700 underline underline-offset-2 dark:text-emerald-300 whitespace-nowrap">Reintentar</button>`
+                    ? `<button type="button" data-action="retry-online" class="min-h-[28px] px-1 font-semibold text-neutral-900 underline underline-offset-2 dark:text-white whitespace-nowrap">Reintentar</button>`
                     : ''
                 }
                 ${
                   this.dataMode === 'offline-empty'
-                    ? `<button type="button" data-action="load-backup" class="min-h-[28px] px-1 font-semibold text-slate-800 underline underline-offset-2 dark:text-sky-200 whitespace-nowrap">Ver respaldo Offline</button>`
+                    ? `<button type="button" data-action="load-backup" class="min-h-[28px] px-1 font-semibold text-neutral-700 underline underline-offset-2 dark:text-neutral-300 whitespace-nowrap">Ver respaldo Offline</button>`
                     : ''
                 }
               </div>`
@@ -860,18 +858,18 @@ export class AppController {
       return;
     }
     this.iosModalEl.className =
-      'fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm';
+      'fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm';
     this.iosModalEl.innerHTML = `
-      <div class="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-[#343e52] dark:bg-[#242c3c]">
-        <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100">Instalar Combustible by XivIoT</h2>
-        <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+      <div class="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-neutral-800 dark:bg-[#171717]">
+        <h2 class="text-lg font-bold text-neutral-950 dark:text-neutral-100">Instalar Combustible by XivIoT</h2>
+        <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
           1. Pulsa el botón <strong>Compartir</strong> en Safari.<br/>
           2. Desliza y selecciona <strong>Añadir a pantalla de inicio</strong>.
         </p>
         <button
           type="button"
           id="close-ios-guide"
-          class="mt-5 min-h-[44px] w-full rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+          class="mt-5 min-h-[44px] w-full rounded-xl bg-neutral-900 px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
         >
           Entendido
         </button>
@@ -901,8 +899,8 @@ export class AppController {
             data-tab="${t.id}"
             class="flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-2 transition ${
               active
-                ? 'text-emerald-700 dark:text-emerald-300'
-                : 'text-slate-500 hover:text-slate-800 dark:text-slate-300/75 dark:hover:text-slate-100'
+                ? 'text-neutral-950 dark:text-white'
+                : 'text-neutral-400 hover:text-neutral-800 dark:text-neutral-500 dark:hover:text-neutral-200'
             }"
           >
             ${iconSvg(t.id === 'favorites' && active ? 'star-filled' : t.icon, 'h-5 w-5')}
@@ -944,7 +942,7 @@ export class AppController {
     const canDismiss = Boolean(this.activeProvince);
 
     this.provinceModalEl.className =
-      'fixed inset-0 z-50 flex flex-col bg-slate-50/98 backdrop-blur-md dark:bg-[#1e2432]/98';
+      'fixed inset-0 z-50 flex flex-col bg-neutral-50/98 backdrop-blur-md dark:bg-[#0f0f0f]/98';
     this.provinceModalEl.innerHTML = `
       <div class="mx-auto flex h-full w-full max-w-3xl flex-col px-4 py-5 sm:px-6">
         <!-- Cabecera superior: solo el logo, sin títulos ni descripciones -->
@@ -958,7 +956,7 @@ export class AppController {
                   type="button"
                   id="close-province-gate"
                   aria-label="Cerrar selector"
-                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#343e52] dark:bg-[#242c3c] dark:text-slate-200 dark:hover:bg-[#2e384d]"
+                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-200 dark:hover:bg-neutral-800"
                 >
                   ${iconSvg('x', 'h-5 w-5')}
                 </button>`
@@ -968,7 +966,7 @@ export class AppController {
 
         <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
           <div class="relative flex-1">
-            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-neutral-400">
               ${iconSvg('search', 'h-4 w-4')}
             </span>
             <input
@@ -976,14 +974,14 @@ export class AppController {
               type="search"
               value="${escapeHtml(this.provinceSearchQuery)}"
               placeholder="Buscar provincia (Madrid, Valencia, Sevilla…)"
-              class="min-h-[46px] w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white dark:border-[#343e52] dark:bg-[#242c3c] dark:text-slate-100 dark:focus:border-emerald-300 dark:focus:bg-[#2a3346]"
+              class="min-h-[46px] w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-4 text-sm text-neutral-950 outline-none focus:border-neutral-900 focus:bg-white dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-100 dark:focus:border-white dark:focus:bg-[#1f1f1f]"
             />
           </div>
 
           <button
             type="button"
             id="detect-province-gps"
-            class="flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98] whitespace-nowrap dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+            class="flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] whitespace-nowrap dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
             ${iconSvg('locate', `h-4 w-4 ${this.gpsLoading ? 'animate-spin' : ''}`)}
             <span>${this.gpsLoading ? 'Localizando…' : 'Detectar por GPS'}</span>
@@ -1043,15 +1041,15 @@ export class AppController {
                 data-province-id="${p.id}"
                 class="flex min-h-[54px] items-center justify-between rounded-xl border px-4 py-2.5 text-left transition active:scale-[0.99] ${
                   isSelected
-                    ? 'border-emerald-600 bg-emerald-50/70 dark:border-emerald-300 dark:bg-emerald-400/15'
-                    : 'border-slate-200/90 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-[#343e52] dark:bg-[#242c3c] dark:hover:border-[#49556d] dark:hover:bg-[#2d374b]'
+                    ? 'border-neutral-900 bg-neutral-100 dark:border-white dark:bg-neutral-800'
+                    : 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#171717] dark:hover:border-neutral-700 dark:hover:bg-neutral-800/80'
                 }"
               >
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(p.name)}</div>
-                  <div class="text-xs text-slate-500 dark:text-slate-300/80 truncate">${escapeHtml(p.ccaa)}</div>
+                  <div class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-xs text-neutral-500 dark:text-neutral-400 truncate">${escapeHtml(p.ccaa)}</div>
                 </div>
-                ${iconSvg('chevron-right', 'h-4 w-4 shrink-0 text-slate-400')}
+                ${iconSvg('chevron-right', 'h-4 w-4 shrink-0 text-neutral-400')}
               </button>
             `;
           })
@@ -1059,7 +1057,7 @@ export class AppController {
       </div>
       ${
         filtered.length === 0
-          ? `<p class="py-10 text-center text-sm text-slate-500 dark:text-slate-300">No se encontraron provincias con "${escapeHtml(this.provinceSearchQuery)}".</p>`
+          ? `<p class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">No se encontraron provincias con "${escapeHtml(this.provinceSearchQuery)}".</p>`
           : ''
       }
     `;
@@ -1074,10 +1072,10 @@ export class AppController {
   }
 
   private getPriceTextColorClass(price: number): string {
-    if (!price || this.p30 === 0) return 'text-slate-900 dark:text-slate-100';
-    if (price <= this.p30) return 'text-emerald-700 dark:text-emerald-300';
-    if (price <= this.p75) return 'text-sky-700 dark:text-sky-300';
-    return 'text-rose-700 dark:text-rose-300';
+    if (!price || this.p30 === 0) return 'text-neutral-950 dark:text-white';
+    if (price <= this.p30) return 'text-neutral-950 dark:text-white';
+    if (price <= this.p75) return 'text-neutral-700 dark:text-neutral-300';
+    return 'text-neutral-500 dark:text-neutral-400';
   }
 
   private updateMobileSheetHeader(title: string, meta: string): void {
@@ -1092,11 +1090,11 @@ export class AppController {
       this.updateMobileSheetHeader('Selecciona una provincia', '');
       this.sheetBodyEl.innerHTML = `
         <div class="py-8 text-center">
-          <p class="text-sm text-slate-600 dark:text-slate-300">Elige una provincia para empezar a consultar precios.</p>
+          <p class="text-sm text-neutral-600 dark:text-neutral-300">Elige una provincia para empezar a consultar precios.</p>
           <button
             type="button"
             id="empty-select-province"
-            class="mt-4 min-h-[44px] rounded-xl bg-emerald-700 px-5 text-sm font-semibold text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+            class="mt-4 min-h-[44px] rounded-xl bg-neutral-900 px-5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
             Elegir provincia
           </button>
@@ -1128,25 +1126,25 @@ export class AppController {
   private renderOfflineBannerIfNeeded(): string {
     if (this.dataMode !== 'offline-empty') return '';
     return `
-      <div class="mt-4 rounded-2xl border border-amber-300/70 bg-amber-50/70 p-4 dark:border-amber-300/30 dark:bg-amber-300/10">
-        <p class="text-sm font-semibold text-amber-900 dark:text-amber-200">
+      <div class="mt-4 rounded-2xl border border-neutral-300 bg-neutral-100 p-4 dark:border-neutral-700 dark:bg-neutral-900">
+        <p class="text-sm font-semibold text-neutral-950 dark:text-neutral-100">
           Offline · No estás conectado
         </p>
-        <p class="mt-1 text-xs leading-relaxed text-amber-800/90 dark:text-amber-100/80">
+        <p class="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
           No hay conexión Online ni precios consultados en los últimos 10 minutos para esta provincia.
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             data-action="sheet-retry"
-            class="min-h-[44px] rounded-xl bg-emerald-700 px-4 text-xs font-semibold text-white transition hover:bg-emerald-800 dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+            class="min-h-[44px] rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
             Reintentar Online
           </button>
           <button
             type="button"
             data-action="sheet-backup"
-            class="min-h-[44px] rounded-xl border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 dark:border-[#3c485f] dark:bg-[#2a3346] dark:text-slate-100 dark:hover:bg-[#343f56]"
+            class="min-h-[44px] rounded-xl border border-neutral-300 bg-white px-4 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
           >
             Ver respaldo Offline
           </button>
@@ -1169,7 +1167,7 @@ export class AppController {
       <div class="space-y-3">
         <!-- Buscador sin perder el foco ni cambiar a blanco en modo oscuro -->
         <div class="relative">
-          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-slate-400">
+          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-neutral-400">
             ${iconSvg('search', 'h-4 w-4')}
           </span>
           <input
@@ -1177,20 +1175,20 @@ export class AppController {
             type="search"
             value="${escapeHtml(this.searchQuery)}"
             placeholder="Buscar municipio, calle o marca…"
-            class="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-emerald-600 focus:bg-white dark:border-[#343e52] dark:bg-[#1e2432] dark:text-slate-100 dark:focus:border-emerald-300 dark:focus:bg-[#293245]"
+            class="min-h-[44px] w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-10 pr-4 text-sm text-neutral-950 outline-none focus:border-neutral-900 focus:bg-white dark:border-neutral-800 dark:bg-[#0f0f0f] dark:text-neutral-100 dark:focus:border-white dark:focus:bg-[#1c1c1c]"
           />
         </div>
 
         ${
           this.userLocation
-            ? `<div class="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-[#1e2432]">
+            ? `<div class="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-[#0f0f0f]">
                 <button
                   type="button"
                   data-sort="cheapest-near"
                   class="min-h-[40px] rounded-lg px-2 text-xs font-semibold transition whitespace-nowrap ${
                     this.sortMode === 'cheapest-near'
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#313c52] dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                      ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                      : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
                   }"
                 >
                   Más baratas cerca
@@ -1200,8 +1198,8 @@ export class AppController {
                   data-sort="nearest"
                   class="min-h-[40px] rounded-lg px-2 text-xs font-semibold transition whitespace-nowrap ${
                     this.sortMode === 'nearest'
-                      ? 'bg-white text-slate-900 shadow-sm dark:bg-[#313c52] dark:text-white'
-                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+                      ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
+                      : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
                   }"
                 >
                   Más cercanas
@@ -1210,9 +1208,9 @@ export class AppController {
             : `<button
                 type="button"
                 data-action="ask-gps"
-                class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 active:bg-slate-200/70 dark:border-[#343e52] dark:bg-[#1e2432] dark:text-slate-200 dark:hover:bg-[#2d364a] dark:active:bg-[#354057]"
+                class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-800 dark:bg-[#0f0f0f] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:active:bg-neutral-700"
               >
-                ${iconSvg('locate', 'h-4 w-4 text-emerald-600 dark:text-emerald-300')}
+                ${iconSvg('locate', 'h-4 w-4 text-neutral-900 dark:text-white')}
                 <span>Activar GPS para ver distancia y tiempo en coche</span>
               </button>`
         }
@@ -1292,10 +1290,10 @@ export class AppController {
       ${this.renderOfflineBannerIfNeeded()}
       ${
         this.dataMode === 'loading'
-          ? `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-300">Cargando gasolineras…</div>`
+          ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">Cargando gasolineras…</div>`
           : visibleItems.length === 0 && this.dataMode !== 'offline-empty'
-            ? `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-300">No hay estaciones disponibles con ${fuelLabel} para esta búsqueda.</div>`
-            : `<div class="divide-y divide-slate-100 dark:divide-[#343e52]">
+            ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">No hay estaciones disponibles con ${fuelLabel} para esta búsqueda.</div>`
+            : `<div class="divide-y divide-neutral-100 dark:divide-neutral-800">
                 ${visibleItems
                   .map((item) => {
                     const st = item.station;
@@ -1308,17 +1306,17 @@ export class AppController {
                       <button
                         type="button"
                         data-station-id="${escapeHtml(st.id)}"
-                        class="flex min-h-[64px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-slate-50/80 active:bg-slate-100/70 dark:hover:bg-[#2d364a] dark:active:bg-[#354057]"
+                        class="flex min-h-[64px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-neutral-50 active:bg-neutral-100 dark:hover:bg-neutral-800/70 dark:active:bg-neutral-800"
                       >
                         <div class="min-w-0 flex-1">
                           <div class="flex items-center gap-1.5">
-                            <span class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(st.brand)}</span>
-                            ${isFav ? `<span class="text-amber-400 shrink-0">${iconSvg('star-filled', 'h-3.5 w-3.5')}</span>` : ''}
+                            <span class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">${escapeHtml(st.brand)}</span>
+                            ${isFav ? `<span class="text-neutral-900 dark:text-white shrink-0">${iconSvg('star-filled', 'h-3.5 w-3.5')}</span>` : ''}
                           </div>
-                          <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-300/80 truncate">
+                          <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 truncate">
                             ${escapeHtml(st.address)} · ${escapeHtml(st.locality || st.municipality)}
                           </p>
-                          <p class="mt-0.5 text-xs font-medium text-slate-600 dark:text-slate-300 tabular-nums">
+                          <p class="mt-0.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 tabular-nums">
                             ${distMeta}
                           </p>
                         </div>
@@ -1326,7 +1324,7 @@ export class AppController {
                           <span class="font-mono-num text-base font-bold ${this.getPriceTextColorClass(item.price)}">
                             ${formatPrice(item.price)}
                           </span>
-                          <div class="text-[11px] text-slate-400 dark:text-slate-400">por litro</div>
+                          <div class="text-[11px] text-neutral-400 dark:text-neutral-500">por litro</div>
                         </div>
                       </button>
                     `;
@@ -1362,16 +1360,16 @@ export class AppController {
       <div class="space-y-3">
         ${
           sorted.length > 0
-            ? `<div class="flex items-baseline justify-between border-b border-slate-200 pb-3 dark:border-[#343e52]">
+            ? `<div class="flex items-baseline justify-between border-b border-neutral-200 pb-3 dark:border-neutral-800">
                 <div>
-                  <span class="text-xs text-slate-500 dark:text-slate-300">Mejor precio en ${escapeHtml(this.activeProvince?.name || '')}</span>
-                  <div class="font-mono-num text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                  <span class="text-xs text-neutral-500 dark:text-neutral-400">Mejor precio en ${escapeHtml(this.activeProvince?.name || '')}</span>
+                  <div class="font-mono-num text-2xl font-bold text-neutral-950 dark:text-white">
                     ${formatPrice(sorted[0].prices[this.activeFuel])}
                   </div>
                 </div>
                 <div class="text-right">
-                  <span class="text-xs text-slate-500 dark:text-slate-300">Media provincial</span>
-                  <div class="font-mono-num text-sm font-semibold text-slate-700 dark:text-slate-200">
+                  <span class="text-xs text-neutral-500 dark:text-neutral-400">Media provincial</span>
+                  <div class="font-mono-num text-sm font-semibold text-neutral-700 dark:text-neutral-300">
                     ${formatPrice(avg)}
                   </div>
                 </div>
@@ -1383,10 +1381,10 @@ export class AppController {
 
         ${
           this.dataMode === 'loading'
-            ? `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-300">Calculando ranking…</div>`
+            ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">Calculando ranking…</div>`
             : top.length === 0 && this.dataMode !== 'offline-empty'
-              ? `<div class="py-10 text-center text-sm text-slate-500 dark:text-slate-300">Sin datos de ${fuelLabel} en esta provincia.</div>`
-              : `<div class="divide-y divide-slate-100 dark:divide-[#343e52]">
+              ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">Sin datos de ${fuelLabel} en esta provincia.</div>`
+              : `<div class="divide-y divide-neutral-100 dark:divide-neutral-800">
                   ${top
                     .map((st, idx) => {
                       const price = st.prices[this.activeFuel];
@@ -1397,21 +1395,21 @@ export class AppController {
                         <button
                           type="button"
                           data-station-id="${escapeHtml(st.id)}"
-                          class="flex min-h-[62px] w-full items-center gap-3 py-3 text-left transition hover:bg-slate-50/80 active:bg-slate-100/70 dark:hover:bg-[#2d364a] dark:active:bg-[#354057]"
+                          class="flex min-h-[62px] w-full items-center gap-3 py-3 text-left transition hover:bg-neutral-50 active:bg-neutral-100 dark:hover:bg-neutral-800/70 dark:active:bg-neutral-800"
                         >
-                          <span class="font-mono-num w-7 shrink-0 text-sm font-bold text-slate-400 dark:text-slate-400">
+                          <span class="font-mono-num w-7 shrink-0 text-sm font-bold text-neutral-400 dark:text-neutral-500">
                             ${String(idx + 1).padStart(2, '0')}.
                           </span>
                           <div class="min-w-0 flex-1">
-                            <div class="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+                            <div class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">
                               ${escapeHtml(st.brand)}
                             </div>
-                            <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-300/80 truncate">
+                            <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 truncate">
                               ${escapeHtml(st.address)} · ${escapeHtml(st.municipality || st.locality)}
                             </p>
                             ${
                               distKm !== null
-                                ? `<p class="mt-0.5 text-xs text-slate-500 dark:text-slate-300 tabular-nums">${formatDistance(distKm)} · ~${estimateDriveMinutes(distKm)} min</p>`
+                                ? `<p class="mt-0.5 text-xs text-neutral-600 dark:text-neutral-300 tabular-nums">${formatDistance(distKm)} · ~${estimateDriveMinutes(distKm)} min</p>`
                                 : ''
                             }
                           </div>
@@ -1444,11 +1442,11 @@ export class AppController {
     if (this.favorites.length === 0) {
       this.sheetBodyEl.innerHTML = `
         <div class="py-10 text-center">
-          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500 dark:bg-[#313c52] dark:text-slate-300">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
             ${iconSvg('star', 'h-6 w-6')}
           </div>
-          <h3 class="mt-3 text-base font-semibold text-slate-900 dark:text-slate-100">Sin favoritas todavía</h3>
-          <p class="mx-auto mt-1 max-w-xs text-sm text-slate-500 dark:text-slate-300">
+          <h3 class="mt-3 text-base font-semibold text-neutral-950 dark:text-neutral-100">Sin favoritas todavía</h3>
+          <p class="mx-auto mt-1 max-w-xs text-sm text-neutral-500 dark:text-neutral-400">
             Abre cualquier gasolinera del mapa y guárdala como <strong>Casa</strong>, <strong>Trabajo</strong>, <strong>Uni</strong> o una etiqueta propia para ver sus precios al instante.
           </p>
         </div>
@@ -1480,17 +1478,17 @@ export class AppController {
           <button
             type="button"
             data-fav-open="${escapeHtml(fav.id)}"
-            class="min-w-0 flex-1 rounded-lg py-1 text-left transition hover:bg-slate-50/70 dark:hover:bg-[#2d364a]"
+            class="min-w-0 flex-1 rounded-lg py-1 text-left transition hover:bg-neutral-50 dark:hover:bg-neutral-800/70"
           >
-            <div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-              <span>${escapeHtml(fav.tag)}</span>
+            <div class="flex items-center gap-2 text-xs font-semibold text-neutral-900 dark:text-white">
+              <span class="grayscale">${escapeHtml(fav.tag)}</span>
               <span aria-hidden="true">·</span>
-              <span class="text-slate-500 dark:text-slate-300">${statusLabel}</span>
+              <span class="text-neutral-500 dark:text-neutral-400">${statusLabel}</span>
             </div>
-            <div class="mt-0.5 text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">
+            <div class="mt-0.5 text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">
               ${escapeHtml(st.brand)}
             </div>
-            <p class="text-xs text-slate-500 dark:text-slate-300/80 truncate">
+            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">
               ${escapeHtml(st.address)} · ${escapeHtml(st.municipality || st.locality)}${
                 distKm !== null ? ` · ${formatDistance(distKm)}` : ''
               }
@@ -1501,16 +1499,16 @@ export class AppController {
             <div class="text-right">
               ${
                 typeof price === 'number'
-                  ? `<div class="font-mono-num text-base font-bold text-slate-900 dark:text-slate-100">${formatPrice(price)}</div>
-                     <div class="text-[11px] text-slate-400 dark:text-slate-400">${fuelLabel}</div>`
-                  : `<div class="text-xs font-medium text-slate-400">Sin ${fuelLabel}</div>`
+                  ? `<div class="font-mono-num text-base font-bold text-neutral-950 dark:text-white">${formatPrice(price)}</div>
+                     <div class="text-[11px] text-neutral-400 dark:text-neutral-500">${fuelLabel}</div>`
+                  : `<div class="text-xs font-medium text-neutral-400">Sin ${fuelLabel}</div>`
               }
             </div>
             <button
               type="button"
               data-fav-remove="${escapeHtml(fav.id)}"
               aria-label="Quitar de favoritas"
-              class="flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-[#313c52] dark:hover:text-rose-300"
+              class="flex h-11 w-11 items-center justify-center rounded-xl text-neutral-400 hover:bg-neutral-100 hover:text-neutral-950 dark:hover:bg-neutral-800 dark:hover:text-white"
             >
               ${iconSvg('trash', 'h-4 w-4')}
             </button>
@@ -1522,10 +1520,10 @@ export class AppController {
     this.sheetBodyEl.innerHTML = `
       <div class="space-y-4">
         <div>
-          <h3 class="text-xs font-semibold tracking-tight text-slate-500 dark:text-slate-300">
+          <h3 class="text-xs font-semibold tracking-tight text-neutral-500 dark:text-neutral-400">
             Tus ${keyThree.length === 1 ? 'estación clave' : `${keyThree.length} gasolineras clave`} · ${fuelLabel}
           </h3>
-          <div class="mt-1 divide-y divide-slate-100 dark:divide-[#343e52]">
+          <div class="mt-1 divide-y divide-neutral-100 dark:divide-neutral-800">
             ${keyThree.map(renderFavRow).join('')}
           </div>
         </div>
@@ -1533,10 +1531,10 @@ export class AppController {
         ${
           others.length > 0
             ? `<div>
-                <h3 class="text-xs font-semibold tracking-tight text-slate-500 dark:text-slate-300">
+                <h3 class="text-xs font-semibold tracking-tight text-neutral-500 dark:text-neutral-400">
                   Más guardadas
                 </h3>
-                <div class="mt-1 divide-y divide-slate-100 dark:divide-[#343e52]">
+                <div class="mt-1 divide-y divide-neutral-100 dark:divide-neutral-800">
                   ${others.map(renderFavRow).join('')}
                 </div>
               </div>`
@@ -1636,25 +1634,25 @@ export class AppController {
           label: 'Subida prevista',
           icon: 'trend-up' as const,
           badge:
-            'bg-rose-100 text-rose-800 dark:bg-rose-300/20 dark:text-rose-200',
+            'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950',
           border:
-            'border-rose-200/80 bg-rose-50/50 dark:border-rose-300/25 dark:bg-rose-300/10',
+            'border-neutral-300 bg-neutral-100/80 dark:border-neutral-700 dark:bg-neutral-800/70',
         },
         bajada: {
           label: 'Bajada prevista',
           icon: 'trend-down' as const,
           badge:
-            'bg-emerald-100 text-emerald-800 dark:bg-emerald-300/20 dark:text-emerald-200',
+            'bg-neutral-200 text-neutral-950 dark:bg-neutral-700 dark:text-white',
           border:
-            'border-emerald-200/80 bg-emerald-50/50 dark:border-emerald-300/25 dark:bg-emerald-300/10',
+            'border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900/70',
         },
         estable: {
           label: 'Precio estable',
           icon: 'trend-flat' as const,
           badge:
-            'bg-sky-100 text-sky-800 dark:bg-sky-300/20 dark:text-sky-200',
+            'bg-neutral-100 text-neutral-800 ring-1 ring-neutral-300 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-700',
           border:
-            'border-slate-200/80 bg-slate-50/70 dark:border-[#343e52] dark:bg-[#1e2432]',
+            'border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-[#0f0f0f]',
         },
       };
 
@@ -1697,8 +1695,8 @@ export class AppController {
         .map(({ row, text }) => {
           const isCurrent = row.key === this.activeFuel;
           return `<div class="flex items-center justify-between text-xs ${
-            isCurrent ? 'font-semibold text-slate-900 dark:text-slate-100' : 'text-slate-600 dark:text-slate-300'
-          }"><span>${row.label}</span><span class="font-mono-num font-semibold text-slate-900 dark:text-slate-100">${text}</span></div>`;
+            isCurrent ? 'font-semibold text-neutral-950 dark:text-white' : 'text-neutral-600 dark:text-neutral-400'
+          }"><span>${row.label}</span><span class="font-mono-num font-semibold text-neutral-950 dark:text-neutral-100">${text}</span></div>`;
         });
 
       const rawMarketPct = this.predictionData?.variacion_mercado_7d_pct;
@@ -1714,24 +1712,24 @@ export class AppController {
               ${iconSvg(meta.icon, 'h-3.5 w-3.5')}
               <span>${meta.label} · 7 días</span>
             </div>
-            <span class="font-mono-num text-xs font-bold text-slate-800 dark:text-slate-100">
+            <span class="font-mono-num text-xs font-bold text-neutral-900 dark:text-neutral-100">
               ${deltaStr}
             </span>
           </div>
 
-          <p class="mt-2 text-xs font-medium leading-relaxed text-slate-800 dark:text-slate-100">
+          <p class="mt-2 text-xs font-medium leading-relaxed text-neutral-800 dark:text-neutral-200">
             ${escapeHtml(effectiveMessage)}
           </p>
 
           ${
             rangeRows.length > 0
-              ? `<div class="mt-2.5 space-y-1 border-t border-slate-200/70 pt-2 dark:border-white/10">
+              ? `<div class="mt-2.5 space-y-1 border-t border-neutral-200 pt-2 dark:border-white/10">
                   ${rangeRows.join('')}
                 </div>`
               : ''
           }
 
-          <div class="mt-2 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-300/80">
+          <div class="mt-2 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
             <span>${confLabel}</span>
             <span>Mercado 7d: ${marketPct >= 0 ? '+' : ''}${marketPct.toFixed(2).replace('.', ',')}%</span>
           </div>
@@ -1782,7 +1780,7 @@ export class AppController {
           <button
             type="button"
             id="detail-back-btn"
-            class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-[#313c52]"
+            class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
           >
             ${iconSvg('arrow-left', 'h-4 w-4')}
             <span>Volver</span>
@@ -1793,25 +1791,25 @@ export class AppController {
             id="detail-fav-toggle"
             class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
               isFav
-                ? 'bg-amber-400/20 text-amber-700 hover:bg-amber-400/30 dark:text-amber-200 dark:hover:bg-amber-400/30'
-                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-[#3c485f] dark:bg-[#2a3346] dark:text-slate-200 dark:hover:bg-[#343f56]'
+                ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
+                : 'border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700'
             }"
           >
             ${iconSvg(isFav ? 'star-filled' : 'star', 'h-4 w-4')}
-            <span>${isFav ? `Guardada · ${escapeHtml(fav!.tag)}` : 'Guardar favorita'}</span>
+            <span class="grayscale">${isFav ? `Guardada · ${escapeHtml(fav!.tag)}` : 'Guardar favorita'}</span>
           </button>
         </div>
 
         <div>
-          <h2 class="text-xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
             ${escapeHtml(station.brand)}
           </h2>
-          <p class="mt-1 flex items-start gap-1.5 text-sm text-slate-600 dark:text-slate-300">
-            ${iconSvg('map-pin', 'mt-0.5 h-4 w-4 shrink-0 text-slate-400')}
+          <p class="mt-1 flex items-start gap-1.5 text-sm text-neutral-600 dark:text-neutral-300">
+            ${iconSvg('map-pin', 'mt-0.5 h-4 w-4 shrink-0 text-neutral-400')}
             <span>${escapeHtml(station.address)} · ${escapeHtml(station.locality || station.municipality)}${station.cp ? ` (${escapeHtml(station.cp)})` : ''}</span>
           </p>
-          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-300">
-            <span class="inline-flex items-center gap-1 ${is24h ? 'font-semibold text-emerald-700 dark:text-emerald-300' : ''}">
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
+            <span class="inline-flex items-center gap-1 ${is24h ? 'font-semibold text-neutral-950 dark:text-white' : ''}">
               ${iconSvg('clock', 'h-3.5 w-3.5')}
               ${escapeHtml(scheduleLabel)}
             </span>
@@ -1825,8 +1823,8 @@ export class AppController {
         </div>
 
         <!-- Etiquetas rápidas de favorita -->
-        <div class="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-3 dark:border-[#343e52] dark:bg-[#1e2432]">
-          <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <div class="rounded-2xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-[#0f0f0f]">
+          <div class="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
             Etiqueta rápida en Favoritas
           </div>
           <div class="mt-2 flex flex-wrap gap-1.5">
@@ -1837,10 +1835,10 @@ export class AppController {
                 <button
                   type="button"
                   data-quick-tag="${escapeHtml(tag)}"
-                  class="min-h-[40px] rounded-xl px-3.5 text-xs font-semibold transition ${
+                  class="min-h-[40px] rounded-xl px-3.5 text-xs font-semibold transition grayscale ${
                     activeTag
-                      ? 'bg-emerald-700 text-white hover:bg-emerald-800 dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200'
-                      : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 active:bg-slate-200/70 dark:border-[#3c485f] dark:bg-[#242c3c] dark:text-slate-200 dark:hover:bg-[#313c52] dark:active:bg-[#3a4761]'
+                      ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
+                      : 'border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-700 dark:bg-[#171717] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:active:bg-neutral-700'
                   }"
                 >
                   ${escapeHtml(tag)}
@@ -1855,11 +1853,11 @@ export class AppController {
               maxlength="24"
               value="${escapeHtml(this.customTagDraft)}"
               placeholder="Etiqueta personalizada (ej. Pueblo)…"
-              class="min-h-[42px] flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-slate-900 outline-none focus:border-emerald-600 focus:bg-white dark:border-[#3c485f] dark:bg-[#242c3c] dark:text-slate-100 dark:focus:border-emerald-300 dark:focus:bg-[#2b3447]"
+              class="min-h-[42px] flex-1 rounded-xl border border-neutral-200 bg-white px-3 text-xs text-neutral-950 outline-none focus:border-neutral-900 focus:bg-white dark:border-neutral-700 dark:bg-[#171717] dark:text-neutral-100 dark:focus:border-white dark:focus:bg-[#1f1f1f]"
             />
             <button
               type="submit"
-              class="min-h-[42px] shrink-0 rounded-xl bg-emerald-700 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98] dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+              class="min-h-[42px] shrink-0 rounded-xl bg-neutral-900 px-3.5 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
             >
               Guardar
             </button>
@@ -1870,12 +1868,12 @@ export class AppController {
 
         <!-- Tabla completa de carburantes -->
         <div>
-          <h3 class="text-xs font-semibold text-slate-500 dark:text-slate-300">
+          <h3 class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
             Todos los carburantes disponibles
           </h3>
-          <div class="mt-2 overflow-hidden rounded-2xl border border-slate-200/80 dark:border-[#343e52]">
+          <div class="mt-2 overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
             <table class="w-full text-left text-sm">
-              <tbody class="divide-y divide-slate-100 dark:divide-[#343e52]">
+              <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800">
                 ${availableFuels
                   .map((meta) => {
                     const price = station.prices[meta.key];
@@ -1883,20 +1881,20 @@ export class AppController {
                     return `
                       <tr class="${
                         isActiveFuel
-                          ? 'bg-emerald-50/70 dark:bg-emerald-400/15'
-                          : 'bg-white dark:bg-[#242c3c]'
+                          ? 'bg-neutral-100 dark:bg-neutral-800'
+                          : 'bg-white dark:bg-[#171717]'
                       }">
                         <td class="px-3.5 py-2.5 font-medium ${
                           isActiveFuel
-                            ? 'text-emerald-800 dark:text-emerald-200'
-                            : 'text-slate-700 dark:text-slate-200'
+                            ? 'font-semibold text-neutral-950 dark:text-white'
+                            : 'text-neutral-700 dark:text-neutral-300'
                         }">
                           ${escapeHtml(meta.label)}
                         </td>
                         <td class="font-mono-num px-3.5 py-2.5 text-right font-bold ${
                           isActiveFuel
-                            ? 'text-emerald-700 dark:text-emerald-300'
-                            : 'text-slate-900 dark:text-slate-100'
+                            ? 'text-neutral-950 dark:text-white'
+                            : 'text-neutral-800 dark:text-neutral-200'
                         }">
                           ${formatPrice(price)}
                         </td>
@@ -1915,7 +1913,7 @@ export class AppController {
             href="${mapsUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 text-xs font-semibold text-white transition hover:bg-emerald-800 active:scale-[0.98] dark:bg-emerald-300 dark:text-slate-900 dark:hover:bg-emerald-200"
+            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-neutral-900 px-3 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
           >
             ${iconSvg('navigation', 'h-4 w-4')}
             <span>Cómo llegar</span>
@@ -1925,16 +1923,16 @@ export class AppController {
             href="${whatsappUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 active:bg-slate-100 dark:border-[#3c485f] dark:bg-[#2a3346] dark:text-slate-100 dark:hover:bg-[#343f56] dark:active:bg-[#3d4a64]"
+            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:active:bg-neutral-600"
           >
-            ${iconSvg('share', 'h-4 w-4 text-emerald-600 dark:text-emerald-300')}
+            ${iconSvg('share', 'h-4 w-4 text-neutral-900 dark:text-white')}
             <span>WhatsApp</span>
           </a>
 
           <button
             type="button"
             id="copy-station-link"
-            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 active:bg-slate-100 dark:border-[#3c485f] dark:bg-[#2a3346] dark:text-slate-100 dark:hover:bg-[#343f56] dark:active:bg-[#3d4a64]"
+            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:active:bg-neutral-600"
           >
             ${iconSvg(this.linkCopiedId === station.id ? 'check' : 'copy', 'h-4 w-4')}
             <span>${this.linkCopiedId === station.id ? 'Copiado' : 'Copiar enlace'}</span>
