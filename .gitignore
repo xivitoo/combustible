@@ -6,3 +6,4 @@ coverage/
 *.log
 .env*
 !.env.example
+public/assets/aistudio/palabras_87a3680f.txt

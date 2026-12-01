@@ -14,9 +14,9 @@ function buildManifest(base: string) {
   return {
     id: base,
     name: 'Combustible by XivIoT',
-    short_name: 'Combustible',
+    short_name: 'Combustible by XivIoT',
     description:
-      'Precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en España. Mapa interactivo, previsión a 7 días, gasolineras baratas y modo Offline.',
+      'Encuentra las gasolineras más baratas de España con Combustible by XivIoT: precios oficiales de Gasolina 95, Diésel A, 98 y GLP, previsión 7 días y Offline.',
     lang: 'es-ES',
     start_url: base,
     scope: base,

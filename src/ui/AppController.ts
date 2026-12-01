@@ -122,9 +122,21 @@ export class AppController {
   public async mount(): Promise<void> {
     const params = new URLSearchParams(window.location.search);
     const deepStationId = params.get('estacion')?.trim() || '';
+    const deepProvinceParam = params.get('provincia')?.trim() || '';
+    const searchParam = params.get('q')?.trim() || '';
+
+    const matchedParamProvince =
+      getProvinceById(deepProvinceParam) ||
+      (searchParam
+        ? PROVINCES.find(
+            (p) =>
+              p.name.toLowerCase().includes(searchParam.toLowerCase()) ||
+              p.ccaa.toLowerCase().includes(searchParam.toLowerCase())
+          )
+        : undefined);
 
     const savedProvinceId = localStorage.getItem(STORAGE_PROVINCE_KEY);
-    const savedProvince = getProvinceById(savedProvinceId);
+    const savedProvince = matchedParamProvince || getProvinceById(savedProvinceId);
 
     if (savedProvince || deepStationId) {
       this.activeProvince = savedProvince || null;
@@ -133,6 +145,7 @@ export class AppController {
 
     this.renderShell();
     this.bindShellEvents();
+    this.updatePageMetadata();
 
     const pwa = initPWA((state) => {
       this.pwaState = state;
@@ -165,6 +178,7 @@ export class AppController {
       this.activeProvince = savedProvince;
       this.showProvinceGate = false;
       this.renderProvinceGate();
+      this.updatePageMetadata();
       this.map?.setPaused(false);
       this.map?.setView(savedProvince.lat, savedProvince.lng, savedProvince.zoom, false);
       await this.loadActiveProvince();
@@ -174,6 +188,9 @@ export class AppController {
       this.isBootstrapping = false;
       this.renderBootOverlay();
       this.showProvinceGate = true;
+      if (searchParam) {
+        this.provinceSearchQuery = searchParam;
+      }
       this.renderProvinceGate();
     }
 
@@ -296,6 +313,7 @@ export class AppController {
     this.recomputeFuelStations();
     this.renderTopControls();
     this.renderSheetContent();
+    this.updatePageMetadata();
   }
 
   private selectProvince(province: Province, shouldLoad = true): void {
@@ -307,6 +325,7 @@ export class AppController {
     this.renderProvinceGate();
     this.renderTopControls();
     this.renderTabBars();
+    this.updatePageMetadata();
 
     this.map?.setPaused(false);
     if (
@@ -438,6 +457,41 @@ export class AppController {
     }
     this.renderTabBars();
     this.renderSheetContent();
+    this.updatePageMetadata();
+  }
+
+  private updatePageMetadata(): void {
+    const fuelLabel =
+      PRIMARY_FUELS.find((f) => f.key === this.activeFuel)?.label || 'Gasolina 95';
+
+    let title = 'Combustible by XivIoT – Gasolineras baratas España';
+    let description =
+      'Encuentra las gasolineras más baratas de España hoy con Combustible by XivIoT: precios de Gasolina 95, Diésel A, 98 y GLP, previsión 7 días y Offline.';
+
+    if (this.selectedStation) {
+      const place = this.selectedStation.locality || this.selectedStation.municipality;
+      const price = this.selectedStation.prices[this.activeFuel];
+      const priceText = typeof price === 'number' ? ` (${formatPrice(price)})` : '';
+      title = `${this.selectedStation.brand} en ${place}${priceText} – Combustible by XivIoT`;
+      description = `Consulta el precio de ${fuelLabel} y todos los carburantes en ${this.selectedStation.brand}, ${this.selectedStation.address} (${place}) con Combustible by XivIoT.`;
+    } else if (this.activeProvince) {
+      title = `Combustible by XivIoT – Gasolineras baratas en ${this.activeProvince.name}`;
+      description = `Compara precios oficiales de ${fuelLabel}, Diésel A, Gasolina 98 y GLP en ${this.activeProvince.name} con previsión a 7 días en Combustible by XivIoT.`;
+    }
+
+    document.title = title;
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', content);
+    };
+
+    setMeta('meta[name="title"]', title);
+    setMeta('meta[name="description"]', description);
+    setMeta('meta[property="og:title"]', title);
+    setMeta('meta[property="og:description"]', description);
+    setMeta('meta[name="twitter:title"]', title);
+    setMeta('meta[name="twitter:description"]', description);
   }
 
   private setSheetSnap(snap: SheetSnap): void {
@@ -465,7 +519,7 @@ export class AppController {
         <!-- Panel lateral en Desktop / Hoja inferior en Móvil -->
         <aside
           id="sheet-container"
-          class="sheet-transition fixed inset-x-0 bottom-[64px] z-30 flex h-[calc(100dvh-204px)] flex-col rounded-t-3xl border-t border-neutral-200 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:static lg:inset-auto lg:h-full lg:w-[410px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-r lg:shadow-none"
+          class="sheet-transition fixed inset-x-0 bottom-[64px] z-30 flex h-[calc(100dvh-232px)] flex-col rounded-t-3xl border-t border-neutral-200 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:static lg:inset-auto lg:h-full lg:w-[410px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-r lg:shadow-none"
           style="transform: translateY(42%);"
         >
           <!-- Tirador móvil -->
@@ -477,10 +531,14 @@ export class AppController {
             </div>
           </div>
 
-          <!-- Cabecera Desktop: solo el logo, sin títulos ni descripciones -->
+          <!-- Cabecera Desktop con marca completa -->
           <div class="hidden lg:flex items-center border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
-            <a href="./" aria-label="Combustible by XivIoT" class="inline-flex items-center">
-              ${brandLogoImg('h-11 w-11 rounded-xl object-cover shadow-sm')}
+            <a href="./" aria-label="Combustible by XivIoT" class="inline-flex min-w-0 items-center gap-3">
+              ${brandLogoImg('h-11 w-11 shrink-0 rounded-xl object-cover shadow-sm')}
+              <div class="min-w-0">
+                <span class="block truncate text-sm font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
+                <span class="block truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">Precios oficiales · Previsión 7 días</span>
+              </div>
             </a>
           </div>
 
@@ -495,7 +553,7 @@ export class AppController {
           ></nav>
         </aside>
 
-        <!-- Área principal del mapa Canvas 2D (sin logo encima del mapa) -->
+        <!-- Área principal del mapa Canvas 2D -->
         <main class="relative h-full w-full flex-1 overflow-hidden">
           <canvas id="fuel-map-canvas" class="map-canvas block h-full w-full"></canvas>
 
@@ -506,7 +564,7 @@ export class AppController {
           ></div>
 
           <!-- Controles accesibles de zoom (+/-) en el mapa -->
-          <div class="pointer-events-auto absolute right-3 top-[154px] z-20 flex flex-col gap-1.5 lg:top-auto lg:bottom-6 lg:right-5">
+          <div class="pointer-events-auto absolute right-3 top-[188px] z-20 flex flex-col gap-1.5 lg:top-auto lg:bottom-6 lg:right-5">
             <button
               type="button"
               id="map-zoom-in"
@@ -570,10 +628,13 @@ export class AppController {
       : 'Cargando estación…';
 
     this.bootOverlayEl.className =
-      'fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-50/96 backdrop-blur-md dark:bg-[#0f0f0f]/96';
+      'fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-neutral-50/96 backdrop-blur-md dark:bg-[#0f0f0f]/96';
     this.bootOverlayEl.innerHTML = `
       <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl shadow-lg">
         ${brandLogoImg('h-20 w-20 object-cover')}
+      </div>
+      <div class="text-base font-bold tracking-tight text-neutral-950 dark:text-white">
+        Combustible by XivIoT
       </div>
       <div class="flex items-center gap-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200">
         <span class="h-4 w-4 animate-spin rounded-full border-2 border-neutral-900 border-t-transparent dark:border-white dark:border-t-transparent"></span>
@@ -686,8 +747,20 @@ export class AppController {
     const statusText = this.getStatusLineText();
 
     this.topControlsEl.innerHTML = `
-      <div class="mx-auto flex w-full max-w-4xl flex-col gap-2 px-3 pt-3 sm:px-4">
-        <!-- Fila 1: Selector de provincia y acciones rápidas (sin logo sobre el mapa) -->
+      <div class="mx-auto flex w-full max-w-4xl flex-col gap-1.5 px-3 pt-2.5 sm:px-4 lg:gap-2 lg:pt-3">
+        <!-- Marca compacta visible en móvil -->
+        <div class="flex items-center justify-between lg:hidden">
+          <a
+            href="./"
+            aria-label="Combustible by XivIoT"
+            class="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-white/92 px-2.5 py-1 shadow-sm ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15"
+          >
+            ${brandLogoImg('h-5 w-5 rounded-md object-cover')}
+            <span class="text-xs font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
+          </a>
+        </div>
+
+        <!-- Fila 1: Selector de provincia y acciones rápidas -->
         <div class="flex items-center justify-between gap-2">
           <button
             type="button"
@@ -945,10 +1018,18 @@ export class AppController {
       'fixed inset-0 z-50 flex flex-col bg-neutral-50/98 backdrop-blur-md dark:bg-[#0f0f0f]/98';
     this.provinceModalEl.innerHTML = `
       <div class="mx-auto flex h-full w-full max-w-3xl flex-col px-4 py-5 sm:px-6">
-        <!-- Cabecera superior: solo el logo, sin títulos ni descripciones -->
+        <!-- Cabecera superior con marca completa -->
         <header class="flex items-center justify-between gap-4">
-          <div class="inline-flex items-center">
-            ${brandLogoImg('h-12 w-12 rounded-xl object-cover shadow-sm')}
+          <div class="inline-flex min-w-0 items-center gap-3">
+            ${brandLogoImg('h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm')}
+            <div class="min-w-0">
+              <h1 class="truncate text-base font-bold tracking-tight text-neutral-950 dark:text-white">
+                Combustible by XivIoT
+              </h1>
+              <p class="truncate text-xs text-neutral-500 dark:text-neutral-400">
+                Elige provincia para comparar gasolineras en España
+              </p>
+            </div>
           </div>
           ${
             canDismiss
@@ -1332,6 +1413,9 @@ export class AppController {
                   .join('')}
               </div>`
       }
+      <p class="pt-4 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+        Combustible by XivIoT · Datos oficiales MITECO
+      </p>
     `;
 
     this.bindStationListActions();
@@ -1422,6 +1506,9 @@ export class AppController {
                     .join('')}
                 </div>`
         }
+        <p class="pt-2 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+          Combustible by XivIoT · Datos oficiales MITECO
+        </p>
       </div>
     `;
 
@@ -1765,8 +1852,8 @@ export class AppController {
     const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${station.lat},${station.lng}`;
     const whatsappText =
       typeof activePrice === 'number'
-        ? `${station.brand} (${station.locality || station.municipality}) — ${activeFuelName}: ${formatPrice(activePrice)}\n${station.address}\n${baseShareUrl}`
-        : `${station.brand} (${station.locality || station.municipality})\n${station.address}\n${baseShareUrl}`;
+        ? `${station.brand} (${station.locality || station.municipality}) — ${activeFuelName}: ${formatPrice(activePrice)}\n${station.address}\nVía Combustible by XivIoT: ${baseShareUrl}`
+        : `${station.brand} (${station.locality || station.municipality})\n${station.address}\nVía Combustible by XivIoT: ${baseShareUrl}`;
     const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(whatsappText)}`;
 
     this.updateMobileSheetHeader(
@@ -1948,6 +2035,7 @@ export class AppController {
         this.map?.setSelectedStation(null);
         this.renderTabBars();
         this.renderSheetContent();
+        this.updatePageMetadata();
       });
 
     this.sheetBodyEl

@@ -3,23 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    <meta http-equiv="content-language" content="es-ES" />
     <title>Combustible by XivIoT – Gasolineras baratas España</title>
+    <meta name="title" content="Combustible by XivIoT – Gasolineras baratas España" />
     <meta
       name="description"
-      content="Encuentra las gasolineras más baratas de España hoy: precios de Gasolina 95, Diésel A, Gasolina 98 y GLP, previsión a 7 días y mapa en modo Offline."
+      content="Encuentra las gasolineras más baratas de España hoy con Combustible by XivIoT: precios de Gasolina 95, Diésel A, 98 y GLP, previsión 7 días y Offline."
     />
     <meta
       name="keywords"
-      content="Combustible by XivIoT, gasolineras baratas España, precio gasolina 95 hoy, precio diesel A hoy, gasolina 98, GLP España, gasolinera más barata cerca de mí, previsión precio gasolina 7 días, mapa gasolineras España"
+      content="Combustible by XivIoT, gasolineras baratas España, precio gasolina 95 hoy, precio diésel A hoy, gasolina 98, GLP autogás España, gasolinera más barata cerca de mí, previsión precio gasolina 7 días, mapa gasolineras España, precios carburantes MITECO"
     />
     <meta name="author" content="XivIoT" />
+    <meta name="publisher" content="XivIoT" />
+    <meta name="creator" content="XivIoT" />
+    <meta name="copyright" content="XivIoT" />
     <meta name="application-name" content="Combustible by XivIoT" />
+    <meta name="language" content="Spanish" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="format-detection" content="telephone=no" />
+
+    <!-- Local & Geo SEO (España) -->
+    <meta name="geo.region" content="ES" />
+    <meta name="geo.placename" content="España" />
+    <meta name="geo.position" content="40.4168;-3.7038" />
+    <meta name="ICBM" content="40.4168, -3.7038" />
+
+    <!-- Canonical & Hreflang -->
     <link rel="canonical" href="https://xivitoo.github.io/combustible/" />
     <link rel="alternate" hreflang="es-ES" href="https://xivitoo.github.io/combustible/" />
+    <link rel="alternate" hreflang="es" href="https://xivitoo.github.io/combustible/" />
     <link rel="alternate" hreflang="x-default" href="https://xivitoo.github.io/combustible/" />
 
     <!-- PWA & Mobile -->
@@ -29,7 +45,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Combustible" />
+    <meta name="apple-mobile-web-app-title" content="Combustible by XivIoT" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
@@ -45,7 +61,7 @@
     <meta property="og:title" content="Combustible by XivIoT – Gasolineras baratas España" />
     <meta
       property="og:description"
-      content="Compara al instante las gasolineras más baratas cerca de ti en España: Gasolina 95, Diésel A, Gasolina 98 y GLP con tendencia de precios a 7 días."
+      content="Encuentra las gasolineras más baratas de España hoy con Combustible by XivIoT: precios de Gasolina 95, Diésel A, 98 y GLP, previsión 7 días y Offline."
     />
     <meta property="og:image" content="https://xivitoo.github.io/combustible/og-card.jpg" />
     <meta property="og:image:secure_url" content="https://xivitoo.github.io/combustible/og-card.jpg" />
@@ -60,10 +76,10 @@
     <meta name="twitter:title" content="Combustible by XivIoT – Gasolineras baratas España" />
     <meta
       name="twitter:description"
-      content="Precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en España, ranking por ahorro, previsión semanal y soporte Offline."
+      content="Precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en España con Combustible by XivIoT, previsión a 7 días y modo Offline."
     />
     <meta name="twitter:image" content="https://xivitoo.github.io/combustible/og-card.jpg" />
-    <meta name="twitter:image:alt" content="Logotipo y vista previa de Combustible by XivIoT" />
+    <meta name="twitter:image:alt" content="Vista previa de Combustible by XivIoT" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -82,6 +98,10 @@
             "@type": "Organization",
             "@id": "https://xivitoo.github.io/combustible/#organization",
             "name": "XivIoT",
+            "brand": {
+              "@type": "Brand",
+              "name": "Combustible by XivIoT"
+            },
             "url": "https://xivitoo.github.io/combustible/",
             "logo": {
               "@type": "ImageObject",
@@ -94,24 +114,39 @@
             "@type": "WebSite",
             "@id": "https://xivitoo.github.io/combustible/#website",
             "name": "Combustible by XivIoT",
-            "alternateName": "Combustible XivIoT",
+            "alternateName": ["Combustible by XivIoT España", "Combustible XivIoT"],
             "url": "https://xivitoo.github.io/combustible/",
             "inLanguage": "es-ES",
             "publisher": {
               "@id": "https://xivitoo.github.io/combustible/#organization"
             },
-            "description": "Buscador de gasolineras baratas, precios oficiales de carburantes y previsión a 7 días en todas las provincias de España."
+            "description": "Combustible by XivIoT es el buscador de gasolineras baratas, precios oficiales de carburantes y previsión a 7 días en todas las provincias de España.",
+            "potentialAction": {
+              "@type": "SearchAction",
+              "target": {
+                "@type": "EntryPoint",
+                "urlTemplate": "https://xivitoo.github.io/combustible/?q={search_term_string}"
+              },
+              "query-input": "required name=search_term_string"
+            }
           },
           {
             "@type": "WebApplication",
             "@id": "https://xivitoo.github.io/combustible/#webapp",
             "name": "Combustible by XivIoT",
+            "alternateName": "Combustible by XivIoT PWA",
             "url": "https://xivitoo.github.io/combustible/",
             "applicationCategory": "NavigationApplication",
-            "applicationSubCategory": "Buscador de gasolineras y precios de combustible",
+            "applicationSubCategory": "Buscador de gasolineras baratas y precios de combustible en España",
             "operatingSystem": "All",
             "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
             "inLanguage": "es-ES",
+            "areaServed": {
+              "@type": "Country",
+              "name": "España"
+            },
+            "keywords": "Combustible by XivIoT, gasolineras baratas España, precio gasolina 95, diésel A, gasolina 98, GLP, previsión 7 días",
             "image": "https://xivitoo.github.io/combustible/og-card.jpg",
             "screenshot": "https://xivitoo.github.io/combustible/og-card.jpg",
             "offers": {
@@ -122,13 +157,59 @@
             "author": {
               "@id": "https://xivitoo.github.io/combustible/#organization"
             },
+            "publisher": {
+              "@id": "https://xivitoo.github.io/combustible/#organization"
+            },
             "featureList": [
-              "Precios oficiales actualizados de Gasolina 95, Diésel A, Gasolina 98 y GLP en toda España",
+              "Precios oficiales actualizados de Gasolina 95, Diésel A, Gasolina 98 y GLP en las 52 provincias de España",
               "Previsión de tendencia de precios a 7 días para Gasolina 95, Diésel A, Gasolina 98 y GLP",
               "Mapa interactivo de alto rendimiento optimizado para móvil y ordenador",
               "Ordenación automática por gasolineras más baratas o más cercanas con tiempo estimado en coche",
               "Estaciones favoritas con etiquetas rápidas Casa, Trabajo y Uni",
-              "Aplicación web progresiva instalable con soporte Offline"
+              "Aplicación web progresiva instalable Combustible by XivIoT con soporte Offline"
+            ]
+          },
+          {
+            "@type": "Dataset",
+            "@id": "https://xivitoo.github.io/combustible/#dataset",
+            "name": "Precios diarios de carburantes y previsión semanal en España – Combustible by XivIoT",
+            "description": "Precios diarios oficiales de estaciones de servicio en España (Gasolina 95, Diésel A, Gasolina 98, GLP y carburantes alternativos) procesados por Combustible by XivIoT a partir de datos públicos del Ministerio para la Transición Ecológica y el Reto Demográfico.",
+            "url": "https://xivitoo.github.io/combustible/",
+            "inLanguage": "es-ES",
+            "spatialCoverage": {
+              "@type": "Place",
+              "name": "España"
+            },
+            "creator": {
+              "@id": "https://xivitoo.github.io/combustible/#organization"
+            },
+            "isAccessibleForFree": true,
+            "keywords": ["gasolineras España", "precio gasolina 95", "precio diésel A", "GLP", "Combustible by XivIoT"]
+          },
+          {
+            "@type": "HowTo",
+            "@id": "https://xivitoo.github.io/combustible/#howto",
+            "name": "Cómo encontrar la gasolinera más barata cerca de ti con Combustible by XivIoT",
+            "description": "Localiza las estaciones de servicio más económicas en España y decide si repostar hoy con la previsión a 7 días de Combustible by XivIoT.",
+            "step": [
+              {
+                "@type": "HowToStep",
+                "position": 1,
+                "name": "Elige tu provincia o activa el GPS",
+                "text": "Selecciona cualquiera de las 52 provincias españolas o pulsa el botón GPS en Combustible by XivIoT para centrar el mapa en tu ubicación."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 2,
+                "name": "Selecciona tu carburante",
+                "text": "Alterna en un toque entre Gasolina 95, Diésel A, Gasolina 98 y GLP para ver al instante el ranking de ahorro y los precios en el mapa."
+              },
+              {
+                "@type": "HowToStep",
+                "position": 3,
+                "name": "Consulta la previsión a 7 días y navega",
+                "text": "Abre la ficha de la estación para revisar la tendencia semanal, guardarla en Favoritas o abrir la ruta directa en Google Maps."
+              }
             ]
           },
           {
@@ -138,7 +219,7 @@
               {
                 "@type": "ListItem",
                 "position": 1,
-                "name": "Inicio",
+                "name": "Combustible by XivIoT",
                 "item": "https://xivitoo.github.io/combustible/"
               },
               {
@@ -158,15 +239,15 @@
                 "name": "¿Qué carburantes puedo comparar en Combustible by XivIoT?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Puedes cambiar en un toque entre Gasolina 95, Diésel A, Gasolina 98 y GLP directamente desde la barra superior del mapa y consultar todos los carburantes disponibles dentro de la ficha de cada estación de servicio."
+                  "text": "En Combustible by XivIoT puedes cambiar en un toque entre Gasolina 95, Diésel A, Gasolina 98 y GLP desde la barra superior y consultar todos los carburantes disponibles dentro de la ficha de cada estación de servicio."
                 }
               },
               {
                 "@type": "Question",
-                "name": "¿Cómo funciona la previsión de precios a 7 días?",
+                "name": "¿Cómo funciona la previsión de precios a 7 días en Combustible by XivIoT?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Cada día analizamos la evolución reciente de los mercados energéticos internacionales en euros y la tendencia local de cada estación para estimar si el precio de Gasolina 95, Diésel A, Gasolina 98 o GLP tenderá a subir, mantenerse estable o bajar en los próximos 7 días."
+                  "text": "Cada día Combustible by XivIoT analiza la evolución reciente de los mercados energéticos internacionales en euros y la tendencia local de cada estación para estimar si el precio de Gasolina 95, Diésel A, Gasolina 98 o GLP tenderá a subir, mantenerse estable o bajar en los próximos 7 días."
                 }
               },
               {
@@ -174,7 +255,7 @@
                 "name": "¿De dónde proceden los precios de las gasolineras en España?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Todos los precios mostrados proceden de los registros oficiales publicados diariamente por el Ministerio para la Transición Ecológica y el Reto Demográfico de España."
+                  "text": "Todos los precios mostrados en Combustible by XivIoT proceden de los registros oficiales publicados diariamente por el Ministerio para la Transición Ecológica y el Reto Demográfico de España."
                 }
               },
               {
@@ -182,7 +263,7 @@
                 "name": "¿Cómo encontrar la gasolinera más barata cerca de mí?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "Selecciona tu provincia o activa el botón de ubicación GPS y abre la pestaña Baratas para ver al instante las estaciones ordenadas por menor precio, junto con la distancia y el tiempo estimado en coche."
+                  "text": "Selecciona tu provincia o activa el botón de ubicación GPS en Combustible by XivIoT y abre la pestaña Baratas para ver al instante las estaciones ordenadas por menor precio, junto con la distancia y el tiempo estimado en coche."
                 }
               },
               {
@@ -205,31 +286,62 @@
         <header class="flex items-center gap-4">
           <img
             src="./assets/aistudio/combustible_54e5caba.jpg"
-            alt="Logotipo de Combustible by XivIoT"
+            alt="Logotipo oficial de Combustible by XivIoT"
             width="64"
             height="64"
             class="h-16 w-16 rounded-2xl object-cover shadow-md"
           />
           <div>
-            <h1 class="text-2xl font-bold tracking-tight">Combustible by XivIoT – Gasolineras baratas en España</h1>
+            <p class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              Combustible by XivIoT
+            </p>
+            <h1 class="mt-0.5 text-2xl font-bold tracking-tight">
+              Combustible by XivIoT – Gasolineras más baratas en España hoy
+            </h1>
             <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-              Compara precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en tiempo real y consulta la previsión a 7 días.
+              Compara precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en tiempo real y consulta la previsión a 7 días con Combustible by XivIoT.
             </p>
           </div>
         </header>
 
         <section class="mt-8 space-y-3 text-sm text-neutral-600 dark:text-neutral-400">
-          <h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">Ahorra en cada repostaje en toda España</h2>
+          <h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">
+            Ahorra en cada repostaje con Combustible by XivIoT
+          </h2>
           <p>
-            Localiza al instante las estaciones de servicio más económicas cerca de tu ubicación o en cualquiera de las 52 provincias y ciudades autónomas de España: Madrid, Barcelona, Valencia, Sevilla, Málaga, Alicante, Murcia, Zaragoza, Vizcaya, La Coruña, Asturias, Baleares, Las Palmas, Tenerife y muchas más.
+            Localiza al instante las gasolineras más económicas cerca de tu ubicación o en cualquiera de las 52 provincias y ciudades autónomas de España: Álava, Albacete, Alicante, Almería, Asturias, Ávila, Badajoz, Illes Balears, Barcelona, Bizkaia, Burgos, Cáceres, Cádiz, Cantabria, Castellón, Ceuta, Ciudad Real, Córdoba, A Coruña, Cuenca, Gipuzkoa, Girona, Granada, Guadalajara, Huelva, Huesca, Jaén, León, Lleida, Lugo, Madrid, Málaga, Melilla, Murcia, Navarra, Ourense, Palencia, Las Palmas, Pontevedra, La Rioja, Salamanca, Santa Cruz de Tenerife, Segovia, Sevilla, Soria, Tarragona, Teruel, Toledo, Valencia, Valladolid, Zamora y Zaragoza.
           </p>
           <ul class="list-disc space-y-1.5 pl-5">
             <li><strong>Mapa interactivo fluido:</strong> contraste visual por precio relativo frente a la media provincial.</li>
             <li><strong>Previsión a 7 días:</strong> estima si conviene repostar hoy o esperar en Gasolina 95, Diésel A, Gasolina 98 y GLP.</li>
-            <li><strong>Ranking de ahorro:</strong> ordena las gasolineras más baratas o más cercanas con tiempo estimado en coche y enlace directo a Google Maps o Apple Maps.</li>
+            <li><strong>Ranking de ahorro:</strong> ordena las gasolineras más baratas o más cercanas con tiempo estimado en coche y enlace directo a Google Maps.</li>
             <li><strong>Favoritas con etiquetas:</strong> guarda tus surtidores habituales como Casa, Trabajo o Uni.</li>
-            <li><strong>Instalable y Offline:</strong> funciona como aplicación en tu móvil conservando los últimos datos consultados sin cobertura.</li>
+            <li><strong>Instalable y Offline:</strong> Combustible by XivIoT funciona como aplicación PWA en tu móvil conservando los últimos datos consultados sin cobertura.</li>
           </ul>
+        </section>
+
+        <section class="mt-8 space-y-3 text-sm text-neutral-600 dark:text-neutral-400">
+          <h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">
+            Preguntas frecuentes sobre Combustible by XivIoT
+          </h2>
+          <dl class="space-y-3">
+            <div>
+              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿Qué carburantes puedo comparar en Combustible by XivIoT?</dt>
+              <dd class="mt-0.5">Puedes cambiar en un toque entre Gasolina 95, Diésel A, Gasolina 98 y GLP desde la barra superior y ver todos los carburantes en la ficha de cada estación.</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿Cómo funciona la previsión de precios a 7 días en Combustible by XivIoT?</dt>
+              <dd class="mt-0.5">Analizamos diariamente la evolución reciente de los mercados energéticos internacionales en euros y la tendencia local de cada estación para estimar si el precio subirá, bajará o se mantendrá estable.</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿De dónde proceden los precios de las gasolineras en España?</dt>
+              <dd class="mt-0.5">Todos los precios mostrados en Combustible by XivIoT proceden de los registros oficiales publicados diariamente por el Ministerio para la Transición Ecológica y el Reto Demográfico de España.</dd>
+            </div>
+            <div>
+              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿Funciona Combustible by XivIoT sin conexión a internet?</dt>
+              <dd class="mt-0.5">Sí. Combustible by XivIoT es una aplicación web progresiva instalable en Android, iOS y escritorio que conserva precios y favoritas en modo Offline.</dd>
+            </div>
+          </dl>
         </section>
       </main>
     </div>
