@@ -28,6 +28,7 @@ export function iconSvg(
     | 'trend-up'
     | 'trend-down'
     | 'trend-flat'
+    | 'kofi'
     | 'x',
   cls = 'w-5 h-5'
 ): string {
@@ -70,6 +71,8 @@ export function iconSvg(
       '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
     'trend-flat':
       '<line x1="5" x2="19" y1="12" y2="12"/><polyline points="15 8 19 12 15 16"/>',
+    kofi:
+      '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path fill="currentColor" stroke="none" d="M10 15.6s-2.9-1.9-2.9-3.6a1.65 1.65 0 0 1 2.9-1.1 1.65 1.65 0 0 1 2.9 1.1c0 1.7-2.9 3.6-2.9 3.6Z"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   };
 

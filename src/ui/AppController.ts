@@ -50,6 +50,9 @@ import { brandLogoImg, iconSvg } from './icons';
 const STORAGE_PROVINCE_KEY = 'combustible_province_id_v1';
 const STORAGE_THEME_KEY = 'combustible_theme_v1';
 const STORAGE_FUEL_KEY = 'combustible_fuel_v1';
+const KOFI_DONATION_URL = 'https://ko-fi.com/U1D02BMLEE';
+const DONATION_INITIAL_DELAY_MS = 120_000;
+const DONATION_REPEAT_DELAY_MS = 600_000;
 
 function escapeHtml(raw: string): string {
   return raw
@@ -105,7 +108,12 @@ export class AppController {
   private provinceModalEl: HTMLElement | null = null;
   private iosModalEl: HTMLElement | null = null;
   private bootOverlayEl: HTMLElement | null = null;
+  private donationToastEl: HTMLElement | null = null;
   private isBootstrapping = false;
+
+  private showDonationToast = false;
+  private donationTimerId: number | null = null;
+  private nextDonationPromptAt = 0;
 
   private sheetDragStartY = 0;
   private sheetDragCurrentDelta = 0;
@@ -146,6 +154,7 @@ export class AppController {
     this.renderShell();
     this.bindShellEvents();
     this.updatePageMetadata();
+    this.initDonationScheduler();
 
     const pwa = initPWA((state) => {
       this.pwaState = state;
@@ -551,6 +560,24 @@ export class AppController {
             aria-label="Navegación principal"
             class="hidden lg:grid grid-cols-3 border-t border-neutral-200 bg-white/95 dark:border-neutral-800 dark:bg-[#171717]/95"
           ></nav>
+
+          <!-- Pie de página permanente en Desktop con acceso directo a Donación Ko-fi -->
+          <footer class="hidden lg:flex items-center justify-between gap-2 border-t border-neutral-200 bg-neutral-50/80 px-4 py-1.5 dark:border-neutral-800 dark:bg-[#121212]">
+            <span class="truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+              Combustible by XivIoT · MITECO
+            </span>
+            <a
+              href="${KOFI_DONATION_URL}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-action="kofi-footer-donate"
+              aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
+              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 active:scale-[0.98] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            >
+              ${iconSvg('kofi', 'h-4 w-4')}
+              <span>Donación</span>
+            </a>
+          </footer>
         </aside>
 
         <!-- Área principal del mapa Canvas 2D -->
@@ -587,6 +614,9 @@ export class AppController {
           class="pb-safe fixed inset-x-0 bottom-0 z-40 grid h-[calc(64px+env(safe-area-inset-bottom,0px))] grid-cols-3 items-center border-t border-neutral-200 bg-white/95 backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:hidden"
         ></nav>
 
+        <!-- Notificación flotante de donación Ko-fi -->
+        <div id="kofi-donation-toast" class="hidden"></div>
+
         <!-- Selector de provincia -->
         <div id="province-gate" class="hidden"></div>
 
@@ -607,12 +637,14 @@ export class AppController {
     this.provinceModalEl = this.root.querySelector('#province-gate');
     this.iosModalEl = this.root.querySelector('#ios-install-modal');
     this.bootOverlayEl = this.root.querySelector('#boot-loading-overlay');
+    this.donationToastEl = this.root.querySelector('#kofi-donation-toast');
 
     this.applySheetTransform();
     this.renderBootOverlay();
     this.renderTopControls();
     this.renderTabBars();
     this.renderSheetContent();
+    this.renderDonationToast();
   }
 
   private renderBootOverlay(): void {
@@ -954,6 +986,151 @@ export class AppController {
         this.showIOSGuide = false;
         this.renderIOSGuide();
       });
+  }
+
+  private initDonationScheduler(): void {
+    this.scheduleDonationPrompt(DONATION_INITIAL_DELAY_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (this.showDonationToast || this.nextDonationPromptAt <= 0) return;
+
+      const remaining = this.nextDonationPromptAt - Date.now();
+      if (remaining <= 0) {
+        this.openDonationToast();
+      } else {
+        this.scheduleDonationTimerOnly(remaining);
+      }
+    });
+  }
+
+  private scheduleDonationPrompt(delayMs: number): void {
+    this.nextDonationPromptAt = Date.now() + delayMs;
+    this.scheduleDonationTimerOnly(delayMs);
+  }
+
+  private scheduleDonationTimerOnly(delayMs: number): void {
+    if (this.donationTimerId !== null) {
+      window.clearTimeout(this.donationTimerId);
+      this.donationTimerId = null;
+    }
+    this.donationTimerId = window.setTimeout(() => {
+      this.donationTimerId = null;
+      if (document.visibilityState === 'visible') {
+        this.openDonationToast();
+      }
+    }, Math.max(0, delayMs));
+  }
+
+  private openDonationToast(): void {
+    if (this.donationTimerId !== null) {
+      window.clearTimeout(this.donationTimerId);
+      this.donationTimerId = null;
+    }
+    this.nextDonationPromptAt = 0;
+    this.showDonationToast = true;
+    this.renderDonationToast();
+  }
+
+  private dismissDonationToast(): void {
+    this.showDonationToast = false;
+    this.renderDonationToast();
+    this.scheduleDonationPrompt(DONATION_REPEAT_DELAY_MS);
+  }
+
+  private renderDonationToast(): void {
+    if (!this.donationToastEl) return;
+    if (!this.showDonationToast) {
+      this.donationToastEl.className = 'hidden';
+      this.donationToastEl.innerHTML = '';
+      return;
+    }
+
+    this.donationToastEl.className =
+      'pointer-events-none fixed inset-x-3 bottom-[calc(74px+env(safe-area-inset-bottom,0px))] z-[45] mx-auto max-w-sm lg:inset-x-auto lg:bottom-6 lg:right-20 lg:mx-0 lg:w-[356px]';
+    this.donationToastEl.innerHTML = `
+      <div
+        role="region"
+        aria-label="Apoya Combustible by XivIoT"
+        class="pointer-events-auto rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 dark:ring-white/15"
+      >
+        <div class="flex items-start gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white">
+            ${iconSvg('kofi', 'h-5 w-5')}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold tracking-tight text-neutral-950 dark:text-white">
+              Apoya Combustible by XivIoT
+            </p>
+            <p class="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+              ¿Te ayuda a ahorrar en cada repostaje? Invítanos a un café para mantenerlo gratis y sin anuncios.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="kofi-toast-close"
+            aria-label="Cerrar aviso de donación"
+            class="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+          >
+            ${iconSvg('x', 'h-4 w-4')}
+          </button>
+        </div>
+
+        <div class="mt-3 flex items-center gap-2">
+          <a
+            id="kofi-toast-donate"
+            href="${KOFI_DONATION_URL}"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
+            class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+          >
+            ${iconSvg('kofi', 'h-4 w-4')}
+            <span>Donación</span>
+          </a>
+          <button
+            type="button"
+            id="kofi-toast-later"
+            class="flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-200 bg-white px-3.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+          >
+            Ahora no
+          </button>
+        </div>
+      </div>
+    `;
+
+    this.donationToastEl
+      .querySelector('#kofi-toast-close')
+      ?.addEventListener('click', () => this.dismissDonationToast());
+
+    this.donationToastEl
+      .querySelector('#kofi-toast-later')
+      ?.addEventListener('click', () => this.dismissDonationToast());
+
+    this.donationToastEl
+      .querySelector('#kofi-toast-donate')
+      ?.addEventListener('click', () => this.dismissDonationToast());
+  }
+
+  private renderSheetFooter(): string {
+    return `
+      <footer class="mt-4 flex flex-col items-center justify-between gap-2 border-t border-neutral-200 pt-3 pb-1 text-center dark:border-neutral-800 lg:hidden">
+        <span class="text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+          Combustible by XivIoT · Datos oficiales MITECO
+        </span>
+        <a
+          href="${KOFI_DONATION_URL}"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-action="kofi-footer-donate"
+          aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
+          class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-4 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+        >
+          ${iconSvg('kofi', 'h-4 w-4')}
+          <span>Donación</span>
+        </a>
+      </footer>
+    `;
   }
 
   private renderTabBars(): void {
@@ -1413,9 +1590,10 @@ export class AppController {
                   .join('')}
               </div>`
       }
-      <p class="pt-4 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+      <p class="hidden pt-4 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500 lg:block">
         Combustible by XivIoT · Datos oficiales MITECO
       </p>
+      ${this.renderSheetFooter()}
     `;
 
     this.bindStationListActions();
@@ -1506,9 +1684,10 @@ export class AppController {
                     .join('')}
                 </div>`
         }
-        <p class="pt-2 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+        <p class="hidden pt-2 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500 lg:block">
           Combustible by XivIoT · Datos oficiales MITECO
         </p>
+        ${this.renderSheetFooter()}
       </div>
     `;
 
@@ -1537,6 +1716,7 @@ export class AppController {
             Abre cualquier gasolinera del mapa y guárdala como <strong>Casa</strong>, <strong>Trabajo</strong>, <strong>Uni</strong> o una etiqueta propia para ver sus precios al instante.
           </p>
         </div>
+        ${this.renderSheetFooter()}
       `;
       return;
     }
@@ -1627,6 +1807,7 @@ export class AppController {
               </div>`
             : ''
         }
+        ${this.renderSheetFooter()}
       </div>
     `;
 
@@ -2025,6 +2206,7 @@ export class AppController {
             <span>${this.linkCopiedId === station.id ? 'Copiado' : 'Copiar enlace'}</span>
           </button>
         </div>
+        ${this.renderSheetFooter()}
       </div>
     `;
 
