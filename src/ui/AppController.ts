@@ -51,6 +51,7 @@ const STORAGE_PROVINCE_KEY = 'combustible_province_id_v1';
 const STORAGE_THEME_KEY = 'combustible_theme_v1';
 const STORAGE_FUEL_KEY = 'combustible_fuel_v1';
 const KOFI_DONATION_URL = 'https://ko-fi.com/U1D02BMLEE';
+const SUITE_HOME_URL = 'https://xivitoo.github.io/';
 const DONATION_INITIAL_DELAY_MS = 120_000;
 const DONATION_REPEAT_DELAY_MS = 600_000;
 
@@ -540,14 +541,22 @@ export class AppController {
             </div>
           </div>
 
-          <!-- Cabecera Desktop con marca completa -->
-          <div class="hidden lg:flex items-center border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
-            <a href="./" aria-label="Combustible by XivIoT" class="inline-flex min-w-0 items-center gap-3">
-              ${brandLogoImg('h-11 w-11 shrink-0 rounded-xl object-cover shadow-sm')}
+          <!-- Cabecera Desktop con marca completa y vuelta a la Suite -->
+          <div class="hidden lg:flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
+            <a href="./" aria-label="Combustible by XivIoT" class="inline-flex min-w-0 items-center gap-2.5">
+              ${brandLogoImg('h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm')}
               <div class="min-w-0">
                 <span class="block truncate text-sm font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
                 <span class="block truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">Precios oficiales · Previsión 7 días</span>
               </div>
+            </a>
+            <a
+              href="${SUITE_HOME_URL}"
+              aria-label="Volver a la Suite"
+              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-100 active:scale-[0.98] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 whitespace-nowrap"
+            >
+              ${iconSvg('arrow-left', 'h-3.5 w-3.5')}
+              <span>Volver a la Suite</span>
             </a>
           </div>
 
@@ -591,7 +600,7 @@ export class AppController {
           ></div>
 
           <!-- Controles accesibles de zoom (+/-) en el mapa -->
-          <div class="pointer-events-auto absolute right-3 top-[188px] z-20 flex flex-col gap-1.5 lg:top-auto lg:bottom-6 lg:right-5">
+          <div class="pointer-events-auto absolute right-3 top-[196px] z-20 flex flex-col gap-1.5 lg:top-auto lg:bottom-6 lg:right-5">
             <button
               type="button"
               id="map-zoom-in"
@@ -780,15 +789,23 @@ export class AppController {
 
     this.topControlsEl.innerHTML = `
       <div class="mx-auto flex w-full max-w-4xl flex-col gap-1.5 px-3 pt-2.5 sm:px-4 lg:gap-2 lg:pt-3">
-        <!-- Marca compacta visible en móvil -->
-        <div class="flex items-center justify-between lg:hidden">
+        <!-- Marca compacta y vuelta a la Suite en móvil -->
+        <div class="flex items-center justify-between gap-2 lg:hidden">
           <a
             href="./"
             aria-label="Combustible by XivIoT"
-            class="pointer-events-auto inline-flex items-center gap-2 rounded-xl bg-white/92 px-2.5 py-1 shadow-sm ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15"
+            class="pointer-events-auto inline-flex min-h-[36px] min-w-0 items-center gap-2 rounded-xl bg-white/92 px-2.5 py-1 shadow-sm ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15"
           >
-            ${brandLogoImg('h-5 w-5 rounded-md object-cover')}
-            <span class="text-xs font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
+            ${brandLogoImg('h-5 w-5 shrink-0 rounded-md object-cover')}
+            <span class="truncate text-xs font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
+          </a>
+          <a
+            href="${SUITE_HOME_URL}"
+            aria-label="Volver a la Suite"
+            class="pointer-events-auto inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-white/92 px-2.5 py-1 text-xs font-semibold text-neutral-800 shadow-sm ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-[0.98] dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800 whitespace-nowrap"
+          >
+            ${iconSvg('arrow-left', 'h-3.5 w-3.5')}
+            <span>Volver a la Suite</span>
           </a>
         </div>
 
@@ -1195,8 +1212,8 @@ export class AppController {
       'fixed inset-0 z-50 flex flex-col bg-neutral-50/98 backdrop-blur-md dark:bg-[#0f0f0f]/98';
     this.provinceModalEl.innerHTML = `
       <div class="mx-auto flex h-full w-full max-w-3xl flex-col px-4 py-5 sm:px-6">
-        <!-- Cabecera superior con marca completa -->
-        <header class="flex items-center justify-between gap-4">
+        <!-- Cabecera superior con marca completa y vuelta a la Suite -->
+        <header class="flex items-center justify-between gap-3">
           <div class="inline-flex min-w-0 items-center gap-3">
             ${brandLogoImg('h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm')}
             <div class="min-w-0">
@@ -1208,18 +1225,28 @@ export class AppController {
               </p>
             </div>
           </div>
-          ${
-            canDismiss
-              ? `<button
-                  type="button"
-                  id="close-province-gate"
-                  aria-label="Cerrar selector"
-                  class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-200 dark:hover:bg-neutral-800"
-                >
-                  ${iconSvg('x', 'h-5 w-5')}
-                </button>`
-              : ''
-          }
+          <div class="flex shrink-0 items-center gap-2">
+            <a
+              href="${SUITE_HOME_URL}"
+              aria-label="Volver a la Suite"
+              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-50 active:scale-[0.98] dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-100 dark:hover:bg-neutral-800 whitespace-nowrap"
+            >
+              ${iconSvg('arrow-left', 'h-4 w-4')}
+              <span>Volver a la Suite</span>
+            </a>
+            ${
+              canDismiss
+                ? `<button
+                    type="button"
+                    id="close-province-gate"
+                    aria-label="Cerrar selector"
+                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-200 dark:hover:bg-neutral-800"
+                  >
+                    ${iconSvg('x', 'h-5 w-5')}
+                  </button>`
+                : ''
+            }
+          </div>
         </header>
 
         <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
