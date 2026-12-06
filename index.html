@@ -33,10 +33,11 @@
     <meta name="ICBM" content="40.4168, -3.7038" />
 
     <!-- Canonical & Hreflang -->
-    <link rel="canonical" href="https://xivitoo.github.io/combustible/" />
-    <link rel="alternate" hreflang="es-ES" href="https://xivitoo.github.io/combustible/" />
-    <link rel="alternate" hreflang="es" href="https://xivitoo.github.io/combustible/" />
-    <link rel="alternate" hreflang="x-default" href="https://xivitoo.github.io/combustible/" />
+    <link rel="canonical" href="https://xiviot.com/combustible/" />
+    <link rel="alternate" hreflang="es-ES" href="https://xiviot.com/combustible/" />
+    <link rel="alternate" hreflang="es" href="https://xiviot.com/combustible/" />
+    <link rel="alternate" hreflang="x-default" href="https://xiviot.com/combustible/" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="https://xiviot.com/combustible/sitemap.xml" />
 
     <!-- PWA & Mobile -->
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: light)" />
@@ -57,14 +58,14 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:site_name" content="Combustible by XivIoT" />
-    <meta property="og:url" content="https://xivitoo.github.io/combustible/" />
+    <meta property="og:url" content="https://xiviot.com/combustible/" />
     <meta property="og:title" content="Combustible by XivIoT – Gasolineras baratas España" />
     <meta
       property="og:description"
       content="Encuentra las gasolineras más baratas de España hoy con Combustible by XivIoT: precios de Gasolina 95, Diésel A, 98 y GLP, previsión 7 días y Offline."
     />
-    <meta property="og:image" content="https://xivitoo.github.io/combustible/og-card.jpg" />
-    <meta property="og:image:secure_url" content="https://xivitoo.github.io/combustible/og-card.jpg" />
+    <meta property="og:image" content="https://xiviot.com/combustible/og-card.jpg" />
+    <meta property="og:image:secure_url" content="https://xiviot.com/combustible/og-card.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -72,13 +73,14 @@
 
     <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://xivitoo.github.io/combustible/" />
+    <meta name="twitter:domain" content="xiviot.com" />
+    <meta name="twitter:url" content="https://xiviot.com/combustible/" />
     <meta name="twitter:title" content="Combustible by XivIoT – Gasolineras baratas España" />
     <meta
       name="twitter:description"
       content="Precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en España con Combustible by XivIoT, previsión a 7 días y modo Offline."
     />
-    <meta name="twitter:image" content="https://xivitoo.github.io/combustible/og-card.jpg" />
+    <meta name="twitter:image" content="https://xiviot.com/combustible/og-card.jpg" />
     <meta name="twitter:image:alt" content="Vista previa de Combustible by XivIoT" />
 
     <!-- Fonts -->
@@ -96,46 +98,50 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "https://xivitoo.github.io/combustible/#organization",
+            "@id": "https://xiviot.com/#organization",
             "name": "XivIoT",
             "brand": {
               "@type": "Brand",
               "name": "Combustible by XivIoT"
             },
-            "url": "https://xivitoo.github.io/combustible/",
+            "url": "https://xiviot.com/",
+            "sameAs": [
+              "https://xiviot.com/",
+              "https://ko-fi.com/U1D02BMLEE"
+            ],
             "logo": {
               "@type": "ImageObject",
-              "url": "https://xivitoo.github.io/combustible/pwa-512x512.png",
+              "url": "https://xiviot.com/combustible/pwa-512x512.png",
               "width": 512,
               "height": 512
             }
           },
           {
             "@type": "WebSite",
-            "@id": "https://xivitoo.github.io/combustible/#website",
+            "@id": "https://xiviot.com/combustible/#website",
             "name": "Combustible by XivIoT",
             "alternateName": ["Combustible by XivIoT España", "Combustible XivIoT"],
-            "url": "https://xivitoo.github.io/combustible/",
+            "url": "https://xiviot.com/combustible/",
             "inLanguage": "es-ES",
             "publisher": {
-              "@id": "https://xivitoo.github.io/combustible/#organization"
+              "@id": "https://xiviot.com/#organization"
             },
             "description": "Combustible by XivIoT es el buscador de gasolineras baratas, precios oficiales de carburantes y previsión a 7 días en todas las provincias de España.",
             "potentialAction": {
               "@type": "SearchAction",
               "target": {
                 "@type": "EntryPoint",
-                "urlTemplate": "https://xivitoo.github.io/combustible/?q={search_term_string}"
+                "urlTemplate": "https://xiviot.com/combustible/?q={search_term_string}"
               },
               "query-input": "required name=search_term_string"
             }
           },
           {
             "@type": "WebApplication",
-            "@id": "https://xivitoo.github.io/combustible/#webapp",
+            "@id": "https://xiviot.com/combustible/#webapp",
             "name": "Combustible by XivIoT",
             "alternateName": "Combustible by XivIoT PWA",
-            "url": "https://xivitoo.github.io/combustible/",
+            "url": "https://xiviot.com/combustible/",
             "applicationCategory": "NavigationApplication",
             "applicationSubCategory": "Buscador de gasolineras baratas y precios de combustible en España",
             "operatingSystem": "All",
@@ -147,18 +153,18 @@
               "name": "España"
             },
             "keywords": "Combustible by XivIoT, gasolineras baratas España, precio gasolina 95, diésel A, gasolina 98, GLP, previsión 7 días",
-            "image": "https://xivitoo.github.io/combustible/og-card.jpg",
-            "screenshot": "https://xivitoo.github.io/combustible/og-card.jpg",
+            "image": "https://xiviot.com/combustible/og-card.jpg",
+            "screenshot": "https://xiviot.com/combustible/og-card.jpg",
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "EUR"
             },
             "author": {
-              "@id": "https://xivitoo.github.io/combustible/#organization"
+              "@id": "https://xiviot.com/#organization"
             },
             "publisher": {
-              "@id": "https://xivitoo.github.io/combustible/#organization"
+              "@id": "https://xiviot.com/#organization"
             },
             "featureList": [
               "Precios oficiales actualizados de Gasolina 95, Diésel A, Gasolina 98 y GLP en las 52 provincias de España",
@@ -171,24 +177,24 @@
           },
           {
             "@type": "Dataset",
-            "@id": "https://xivitoo.github.io/combustible/#dataset",
+            "@id": "https://xiviot.com/combustible/#dataset",
             "name": "Precios diarios de carburantes y previsión semanal en España – Combustible by XivIoT",
             "description": "Precios diarios oficiales de estaciones de servicio en España (Gasolina 95, Diésel A, Gasolina 98, GLP y carburantes alternativos) procesados por Combustible by XivIoT a partir de datos públicos del Ministerio para la Transición Ecológica y el Reto Demográfico.",
-            "url": "https://xivitoo.github.io/combustible/",
+            "url": "https://xiviot.com/combustible/",
             "inLanguage": "es-ES",
             "spatialCoverage": {
               "@type": "Place",
               "name": "España"
             },
             "creator": {
-              "@id": "https://xivitoo.github.io/combustible/#organization"
+              "@id": "https://xiviot.com/#organization"
             },
             "isAccessibleForFree": true,
             "keywords": ["gasolineras España", "precio gasolina 95", "precio diésel A", "GLP", "Combustible by XivIoT"]
           },
           {
             "@type": "HowTo",
-            "@id": "https://xivitoo.github.io/combustible/#howto",
+            "@id": "https://xiviot.com/combustible/#howto",
             "name": "Cómo encontrar la gasolinera más barata cerca de ti con Combustible by XivIoT",
             "description": "Localiza las estaciones de servicio más económicas en España y decide si repostar hoy con la previsión a 7 días de Combustible by XivIoT.",
             "step": [
@@ -214,25 +220,25 @@
           },
           {
             "@type": "BreadcrumbList",
-            "@id": "https://xivitoo.github.io/combustible/#breadcrumb",
+            "@id": "https://xiviot.com/combustible/#breadcrumb",
             "itemListElement": [
               {
                 "@type": "ListItem",
                 "position": 1,
-                "name": "Combustible by XivIoT",
-                "item": "https://xivitoo.github.io/combustible/"
+                "name": "Suite de aplicaciones by XivIoT",
+                "item": "https://xiviot.com/"
               },
               {
                 "@type": "ListItem",
                 "position": 2,
-                "name": "Gasolineras baratas en España",
-                "item": "https://xivitoo.github.io/combustible/"
+                "name": "Combustible by XivIoT",
+                "item": "https://xiviot.com/combustible/"
               }
             ]
           },
           {
             "@type": "FAQPage",
-            "@id": "https://xivitoo.github.io/combustible/#faq",
+            "@id": "https://xiviot.com/combustible/#faq",
             "mainEntity": [
               {
                 "@type": "Question",
@@ -305,7 +311,7 @@
             </div>
           </div>
           <a
-            href="https://xivitoo.github.io/"
+            href="https://xiviot.com/"
             class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
           >
             ← Volver a la Suite

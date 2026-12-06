@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://xivitoo.github.io/combustible/sitemap.xml
+Sitemap: https://xiviot.com/combustible/sitemap.xml

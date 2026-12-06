@@ -51,7 +51,8 @@ const STORAGE_PROVINCE_KEY = 'combustible_province_id_v1';
 const STORAGE_THEME_KEY = 'combustible_theme_v1';
 const STORAGE_FUEL_KEY = 'combustible_fuel_v1';
 const KOFI_DONATION_URL = 'https://ko-fi.com/U1D02BMLEE';
-const SUITE_HOME_URL = 'https://xivitoo.github.io/';
+const SUITE_HOME_URL = 'https://xiviot.com/';
+const CANONICAL_APP_URL = 'https://xiviot.com/combustible/';
 const DONATION_INITIAL_DELAY_MS = 120_000;
 const DONATION_REPEAT_DELAY_MS = 600_000;
 
@@ -500,8 +501,15 @@ export class AppController {
     setMeta('meta[name="description"]', description);
     setMeta('meta[property="og:title"]', title);
     setMeta('meta[property="og:description"]', description);
+    setMeta('meta[property="og:url"]', CANONICAL_APP_URL);
     setMeta('meta[name="twitter:title"]', title);
     setMeta('meta[name="twitter:description"]', description);
+    setMeta('meta[name="twitter:url"]', CANONICAL_APP_URL);
+
+    const canonicalEl = document.querySelector('link[rel="canonical"]');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', CANONICAL_APP_URL);
+    }
   }
 
   private setSheetSnap(snap: SheetSnap): void {
