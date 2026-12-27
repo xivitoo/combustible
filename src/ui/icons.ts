@@ -1,38 +1,43 @@
-export function brandLogoImg(cls = 'h-10 w-10 rounded-xl object-cover'): string {
+export function brandLogoImg(
+  cls = 'h-10 w-10 rounded-xl object-cover',
+  size = 40
+): string {
   const base = import.meta.env.BASE_URL || '/';
-  return `<img src="${base}assets/aistudio/combustible_54e5caba.jpg" alt="Combustible by XivIoT" decoding="async" class="${cls}" />`;
+  return `<img src="${base}assets/aistudio/combustible_54e5caba.jpg" alt="Combustible by XivIoT" width="${size}" height="${size}" decoding="async" referrerpolicy="no-referrer" class="${cls}" />`;
 }
 
-export function iconSvg(
-  name:
-    | 'compass'
-    | 'award'
-    | 'star'
-    | 'star-filled'
-    | 'sun'
-    | 'moon'
-    | 'locate'
-    | 'chevron-down'
-    | 'chevron-right'
-    | 'arrow-left'
-    | 'map-pin'
-    | 'clock'
-    | 'navigation'
-    | 'share'
-    | 'copy'
-    | 'check'
-    | 'search'
-    | 'download'
-    | 'refresh'
-    | 'trash'
-    | 'trend-up'
-    | 'trend-down'
-    | 'trend-flat'
-    | 'kofi'
-    | 'x',
-  cls = 'w-5 h-5'
-): string {
-  const paths: Record<string, string> = {
+export type IconName =
+  | 'compass'
+  | 'award'
+  | 'star'
+  | 'star-filled'
+  | 'sun'
+  | 'moon'
+  | 'locate'
+  | 'chevron-down'
+  | 'chevron-right'
+  | 'arrow-left'
+  | 'map-pin'
+  | 'clock'
+  | 'navigation'
+  | 'share'
+  | 'copy'
+  | 'check'
+  | 'search'
+  | 'download'
+  | 'refresh'
+  | 'trash'
+  | 'trend-up'
+  | 'trend-down'
+  | 'trend-flat'
+  | 'warning'
+  | 'kofi'
+  | 'plus'
+  | 'minus'
+  | 'x';
+
+export function iconSvg(name: IconName, cls = 'w-5 h-5', size = 20): string {
+  const paths: Record<IconName, string> = {
     compass:
       '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
     award:
@@ -71,10 +76,14 @@ export function iconSvg(
       '<polyline points="22 17 13.5 8.5 8.5 13.5 2 7"/><polyline points="16 17 22 17 22 11"/>',
     'trend-flat':
       '<line x1="5" x2="19" y1="12" y2="12"/><polyline points="15 8 19 12 15 16"/>',
+    warning:
+      '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     kofi:
       '<path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path fill="currentColor" stroke="none" d="M10 15.6s-2.9-1.9-2.9-3.6a1.65 1.65 0 0 1 2.9-1.1 1.65 1.65 0 0 1 2.9 1.1c0 1.7-2.9 3.6-2.9 3.6Z"/>',
+    plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+    minus: '<path d="M5 12h14"/>',
     x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   };
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${paths[name] || ''}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true">${paths[name] || ''}</svg>`;
 }

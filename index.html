@@ -40,14 +40,15 @@
     <link rel="sitemap" type="application/xml" title="Sitemap" href="https://xiviot.com/combustible/sitemap.xml" />
 
     <!-- PWA & Mobile -->
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="msapplication-TileColor" content="#000000" />
+    <meta name="theme-color" content="#f4fbf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1514" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4fbf9" id="theme-color-meta" />
+    <meta name="msapplication-TileColor" content="#006a6a" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Combustible by XivIoT" />
-    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="manifest" href="./manifest.json" />
     <link rel="icon" href="./favicon.ico" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
@@ -90,6 +91,31 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+
+    <!-- Pre-paint theme sync (shared XivIoT Suite key) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('xiviot-theme');
+          if (!saved) {
+            var legacy = localStorage.getItem('combustible_theme_v1');
+            if (legacy === 'dark' || legacy === 'light') {
+              saved = legacy;
+              localStorage.setItem('xiviot-theme', legacy);
+            }
+          }
+          var isDark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+          var color = isDark ? '#0e1514' : '#f4fbf9';
+          var meta = document.getElementById('theme-color-meta');
+          if (meta) meta.setAttribute('content', color);
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -286,7 +312,7 @@
       }
     </script>
   </head>
-  <body class="bg-neutral-50 text-neutral-950 dark:bg-[#0f0f0f] dark:text-neutral-100 antialiased selection:bg-neutral-900/15 dark:selection:bg-white/20">
+  <body class="bg-[var(--md-surface)] text-[var(--md-on-surface)] antialiased selection:bg-[var(--md-primary-container)] selection:text-[var(--md-on-primary-container)]">
     <div id="root">
       <main class="mx-auto max-w-3xl px-6 py-12">
         <header class="flex flex-wrap items-center justify-between gap-4">
@@ -296,78 +322,78 @@
               alt="Logotipo oficial de Combustible by XivIoT"
               width="64"
               height="64"
-              class="h-16 w-16 rounded-2xl object-cover shadow-md"
+              class="h-16 w-16 rounded-2xl object-cover"
             />
             <div>
-              <p class="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              <p class="text-xs font-semibold text-[var(--md-primary)]">
                 Combustible by XivIoT
               </p>
-              <h1 class="mt-0.5 text-2xl font-bold tracking-tight">
-                Combustible by XivIoT – Gasolineras más baratas en España hoy
+              <h1 class="mt-0.5 text-2xl font-bold tracking-tight text-[var(--md-on-surface)]">
+                Gasolineras más baratas en España hoy
               </h1>
-              <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+              <p class="mt-1 text-sm text-[var(--md-on-surface-variant)]">
                 Compara precios oficiales de Gasolina 95, Diésel A, Gasolina 98 y GLP en tiempo real y consulta la previsión a 7 días con Combustible by XivIoT.
               </p>
             </div>
           </div>
           <a
             href="https://xiviot.com/"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3.5 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 text-xs font-semibold text-[var(--md-on-surface)] transition hover:bg-[var(--md-surface-container-high)]"
           >
             ← Volver a la Suite
           </a>
         </header>
 
-        <section class="mt-8 space-y-3 text-sm text-neutral-600 dark:text-neutral-400">
-          <h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">
+        <section class="mt-8 space-y-3 rounded-[24px] bg-[var(--md-surface-container-low)] p-6 text-sm text-[var(--md-on-surface-variant)]">
+          <h2 class="text-lg font-semibold text-[var(--md-on-surface)]">
             Ahorra en cada repostaje con Combustible by XivIoT
           </h2>
           <p>
             Localiza al instante las gasolineras más económicas cerca de tu ubicación o en cualquiera de las 52 provincias y ciudades autónomas de España: Álava, Albacete, Alicante, Almería, Asturias, Ávila, Badajoz, Illes Balears, Barcelona, Bizkaia, Burgos, Cáceres, Cádiz, Cantabria, Castellón, Ceuta, Ciudad Real, Córdoba, A Coruña, Cuenca, Gipuzkoa, Girona, Granada, Guadalajara, Huelva, Huesca, Jaén, León, Lleida, Lugo, Madrid, Málaga, Melilla, Murcia, Navarra, Ourense, Palencia, Las Palmas, Pontevedra, La Rioja, Salamanca, Santa Cruz de Tenerife, Segovia, Sevilla, Soria, Tarragona, Teruel, Toledo, Valencia, Valladolid, Zamora y Zaragoza.
           </p>
           <ul class="list-disc space-y-1.5 pl-5">
-            <li><strong>Mapa interactivo fluido:</strong> contraste visual por precio relativo frente a la media provincial.</li>
-            <li><strong>Previsión a 7 días:</strong> estima si conviene repostar hoy o esperar en Gasolina 95, Diésel A, Gasolina 98 y GLP.</li>
-            <li><strong>Ranking de ahorro:</strong> ordena las gasolineras más baratas o más cercanas con tiempo estimado en coche y enlace directo a Google Maps.</li>
-            <li><strong>Favoritas con etiquetas:</strong> guarda tus surtidores habituales como Casa, Trabajo o Uni.</li>
-            <li><strong>Instalable y Offline:</strong> Combustible by XivIoT funciona como aplicación PWA en tu móvil conservando los últimos datos consultados sin cobertura.</li>
+            <li><strong class="text-[var(--md-on-surface)]">Mapa interactivo fluido:</strong> contraste visual por precio relativo frente a la media provincial.</li>
+            <li><strong class="text-[var(--md-on-surface)]">Previsión a 7 días:</strong> estima si conviene repostar hoy o esperar en Gasolina 95, Diésel A, Gasolina 98 y GLP.</li>
+            <li><strong class="text-[var(--md-on-surface)]">Ranking de ahorro:</strong> ordena las gasolineras más baratas o más cercanas con tiempo estimado en coche y enlace directo a Google Maps.</li>
+            <li><strong class="text-[var(--md-on-surface)]">Favoritas con etiquetas:</strong> guarda tus surtidores habituales como Casa, Trabajo o Uni.</li>
+            <li><strong class="text-[var(--md-on-surface)]">Instalable y Offline:</strong> Combustible by XivIoT funciona como aplicación PWA en tu móvil conservando los últimos datos consultados sin cobertura.</li>
           </ul>
         </section>
 
-        <section class="mt-8 space-y-3 text-sm text-neutral-600 dark:text-neutral-400">
-          <h2 class="text-lg font-semibold text-neutral-950 dark:text-neutral-100">
+        <section class="mt-6 space-y-3 rounded-[24px] bg-[var(--md-surface-container-low)] p-6 text-sm text-[var(--md-on-surface-variant)]">
+          <h2 class="text-lg font-semibold text-[var(--md-on-surface)]">
             Preguntas frecuentes sobre Combustible by XivIoT
           </h2>
           <dl class="space-y-3">
             <div>
-              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿Qué carburantes puedo comparar en Combustible by XivIoT?</dt>
+              <dt class="font-semibold text-[var(--md-on-surface)]">¿Qué carburantes puedo comparar en Combustible by XivIoT?</dt>
               <dd class="mt-0.5">Puedes cambiar en un toque entre Gasolina 95, Diésel A, Gasolina 98 y GLP desde la barra superior y ver todos los carburantes en la ficha de cada estación.</dd>
             </div>
             <div>
-              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿Cómo funciona la previsión de precios a 7 días en Combustible by XivIoT?</dt>
+              <dt class="font-semibold text-[var(--md-on-surface)]">¿Cómo funciona la previsión de precios a 7 días en Combustible by XivIoT?</dt>
               <dd class="mt-0.5">Analizamos diariamente la evolución reciente de los mercados energéticos internacionales en euros y la tendencia local de cada estación para estimar si el precio subirá, bajará o se mantendrá estable.</dd>
             </div>
             <div>
-              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿De dónde proceden los precios de las gasolineras en España?</dt>
+              <dt class="font-semibold text-[var(--md-on-surface)]">¿De dónde proceden los precios de las gasolineras en España?</dt>
               <dd class="mt-0.5">Todos los precios mostrados en Combustible by XivIoT proceden de los registros oficiales publicados diariamente por el Ministerio para la Transición Ecológica y el Reto Demográfico de España.</dd>
             </div>
             <div>
-              <dt class="font-semibold text-neutral-950 dark:text-neutral-100">¿Funciona Combustible by XivIoT sin conexión a internet?</dt>
+              <dt class="font-semibold text-[var(--md-on-surface)]">¿Funciona Combustible by XivIoT sin conexión a internet?</dt>
               <dd class="mt-0.5">Sí. Combustible by XivIoT es una aplicación web progresiva instalable en Android, iOS y escritorio que conserva precios y favoritas en modo Offline.</dd>
             </div>
           </dl>
         </section>
 
-        <footer class="mt-10 flex flex-col items-center justify-between gap-3 border-t border-neutral-200 pt-6 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400 sm:flex-row">
+        <footer class="mt-8 flex flex-col items-center justify-between gap-3 border-t border-[var(--md-outline-variant)]/45 pt-6 text-xs text-[var(--md-on-surface-variant)] sm:flex-row">
           <span>Combustible by XivIoT · Datos oficiales MITECO</span>
           <a
             href="https://ko-fi.com/U1D02BMLEE"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
-            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 text-xs font-semibold text-[var(--md-on-surface)] transition hover:bg-[var(--md-surface-container-high)]"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path fill="currentColor" stroke="none" d="M10 15.6s-2.9-1.9-2.9-3.6a1.65 1.65 0 0 1 2.9-1.1 1.65 1.65 0 0 1 2.9 1.1c0 1.7-2.9 3.6-2.9 3.6Z"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v7a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path fill="currentColor" stroke="none" d="M10 15.6s-2.9-1.9-2.9-3.6a1.65 1.65 0 0 1 2.9-1.1 1.65 1.65 0 0 1 2.9 1.1c0 1.7-2.9 3.6-2.9 3.6Z"/></svg>
             <span>Donación</span>
           </a>
         </footer>

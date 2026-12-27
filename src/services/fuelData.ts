@@ -166,6 +166,12 @@ function writeProvinceCache(provinceId: string, payload: CachedProvincePayload):
   }
 }
 
+function isStaticHosting(): boolean {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname.toLowerCase();
+  return host === 'xiviot.com' || host.endsWith('.xiviot.com') || host.endsWith('.github.io');
+}
+
 function buildOnlineEndpoints(provinceId: string): string[] {
   const proxyEnv = (import.meta.env.VITE_FUEL_PROXY_URL || '').trim();
   const urls: string[] = [];
@@ -175,12 +181,19 @@ function buildOnlineEndpoints(provinceId: string): string[] {
     urls.push(`${proxyEnv}${sep}provincia=${encodeURIComponent(provinceId)}`);
   }
 
-  // En desarrollo / servidor Node integrado
-  urls.push(`/api/fuel/stations?provincia=${encodeURIComponent(provinceId)}`);
+  // En desarrollo / servidor Node integrado (omitido en GitHub Pages estático)
+  if (!isStaticHosting()) {
+    urls.push(`/api/fuel/stations?provincia=${encodeURIComponent(provinceId)}`);
+  }
   return urls;
 }
 
-async function fetchJsonWithTimeout(url: string, timeoutMs = 10_000): Promise<unknown> {
+interface FetchJsonMetaResult {
+  data: unknown;
+  cacheStatus: string;
+}
+
+async function fetchJsonWithMeta(url: string, timeoutMs = 10_000): Promise<FetchJsonMetaResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -196,24 +209,49 @@ async function fetchJsonWithTimeout(url: string, timeoutMs = 10_000): Promise<un
     if (!contentType.includes('application/json') && !contentType.includes('text/plain')) {
       throw new Error('Respuesta no válida');
     }
-    return await res.json();
+    const cacheStatus = (
+      res.headers.get('x-proxy-cache') ||
+      res.headers.get('x-edge-cache') ||
+      ''
+    )
+      .trim()
+      .toUpperCase();
+    const data = await res.json();
+    return { data, cacheStatus };
   } finally {
     clearTimeout(timer);
   }
 }
 
+async function fetchJsonWithTimeout(url: string, timeoutMs = 10_000): Promise<unknown> {
+  const { data } = await fetchJsonWithMeta(url, timeoutMs);
+  return data;
+}
+
 export async function loadProvinceStations(provinceId: string): Promise<ProvinceLoadResult> {
   const normalizedProv = provinceId.padStart(2, '0');
   const cached = readProvinceCache(normalizedProv);
+  let proxyFallback: ProvinceLoadResult | null = null;
 
   if (navigator.onLine) {
     const endpoints = buildOnlineEndpoints(normalizedProv);
     for (const url of endpoints) {
       try {
-        const payload = await fetchJsonWithTimeout(url, 10_000);
+        const { data: payload, cacheStatus } = await fetchJsonWithMeta(url, 10_000);
         const { stations, sourceDate } = parseStationsPayload(payload, normalizedProv);
         if (stations.length > 0) {
+          const isFallback = cacheStatus === 'STALE' || cacheStatus === 'STATIC-FALLBACK';
           const fetchedAt = Date.now();
+          if (isFallback) {
+            proxyFallback = {
+              mode: 'offline-backup',
+              stations,
+              fetchedAt,
+              sourceDate,
+              ageMinutes: null,
+            };
+            continue;
+          }
           writeProvinceCache(normalizedProv, {
             fetchedAt,
             sourceDate,
@@ -228,7 +266,7 @@ export async function loadProvinceStations(provinceId: string): Promise<Province
           };
         }
       } catch {
-        // Probar siguiente origen Online o pasar a caché Offline
+        // Probar siguiente origen Online o pasar a caché/respaldo Offline
       }
     }
   }
@@ -243,6 +281,21 @@ export async function loadProvinceStations(provinceId: string): Promise<Province
       sourceDate: cached.sourceDate,
       ageMinutes,
     };
+  }
+
+  // Si el proxy devolvió caché expirada o respaldo estático, usarlo honestamente como respaldo
+  if (proxyFallback) {
+    return proxyFallback;
+  }
+
+  // Respaldo automático con los JSON provinciales estáticos incluidos en la web
+  try {
+    const backup = await loadStaticBackupProvince(normalizedProv);
+    if (backup.stations.length > 0) {
+      return backup;
+    }
+  } catch {
+    // Continuar hacia offline-empty si tampoco está disponible el respaldo estático
   }
 
   return {

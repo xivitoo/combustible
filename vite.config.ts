@@ -14,7 +14,7 @@ function buildManifest(base: string) {
   return {
     id: base,
     name: 'Combustible by XivIoT',
-    short_name: 'Combustible by XivIoT',
+    short_name: 'Combustible',
     description:
       'Encuentra las gasolineras más baratas de España con Combustible by XivIoT: precios oficiales de Gasolina 95, Diésel A, 98 y GLP, previsión 7 días y Offline.',
     lang: 'es-ES',
@@ -22,8 +22,8 @@ function buildManifest(base: string) {
     scope: base,
     display: 'standalone',
     orientation: 'portrait',
-    theme_color: '#000000',
-    background_color: '#000000',
+    theme_color: '#f4fbf9',
+    background_color: '#0e1514',
     categories: ['navigation', 'utilities', 'travel'],
     icons: [
       {
@@ -52,7 +52,7 @@ function combustiblePwaPlugin(base: string): Plugin {
   return {
     name: 'combustible-pwa-plugin',
     configureServer(server) {
-      server.middlewares.use(`${base}manifest.webmanifest`, (_req, res) => {
+      server.middlewares.use(`${base}manifest.json`, (_req, res) => {
         res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
         res.end(JSON.stringify(buildManifest(base), null, 2));
       });
@@ -62,9 +62,9 @@ function combustiblePwaPlugin(base: string): Plugin {
       const distDir = path.resolve(__dirname, 'dist');
       if (!fs.existsSync(distDir)) return;
 
-      // 1. Emitir manifest.webmanifest con las rutas exactas del base path
+      // 1. Emitir manifest.json con las rutas exactas del base path
       fs.writeFileSync(
-        path.join(distDir, 'manifest.webmanifest'),
+        path.join(distDir, 'manifest.json'),
         JSON.stringify(buildManifest(base), null, 2),
         'utf8'
       );
@@ -73,7 +73,7 @@ function combustiblePwaPlugin(base: string): Plugin {
       const precacheUrls = new Set<string>([
         base,
         `${base}index.html`,
-        `${base}manifest.webmanifest`,
+        `${base}manifest.json`,
         `${base}icon.svg`,
         `${base}pwa-192x192.png`,
         `${base}pwa-512x512.png`,
@@ -90,14 +90,14 @@ function combustiblePwaPlugin(base: string): Plugin {
         }
       }
 
-      const swSourcePath = path.resolve(__dirname, 'public', 'sw.js');
+      const swSourcePath = path.resolve(__dirname, 'public', 'combustible-sw.js');
       if (fs.existsSync(swSourcePath)) {
         let swContent = fs.readFileSync(swSourcePath, 'utf8');
         swContent = swContent
           .replace('__BASE_PATH__', JSON.stringify(base))
           .replace('__PRECACHE_URLS__', JSON.stringify([...precacheUrls]))
           .replace('__BUILD_VERSION__', JSON.stringify(`v-${Date.now()}`));
-        fs.writeFileSync(path.join(distDir, 'sw.js'), swContent, 'utf8');
+        fs.writeFileSync(path.join(distDir, 'combustible-sw.js'), swContent, 'utf8');
       }
     },
   };
@@ -125,6 +125,21 @@ export default defineConfig(() => {
         },
       },
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules')) {
+              return 'vendor';
+            }
+            if (id.includes('/src/data/')) {
+              return 'data';
+            }
+            return undefined;
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

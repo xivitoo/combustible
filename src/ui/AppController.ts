@@ -48,7 +48,8 @@ import type {
 import { brandLogoImg, iconSvg } from './icons';
 
 const STORAGE_PROVINCE_KEY = 'combustible_province_id_v1';
-const STORAGE_THEME_KEY = 'combustible_theme_v1';
+const STORAGE_THEME_KEY = 'xiviot-theme';
+const LEGACY_THEME_KEY = 'combustible_theme_v1';
 const STORAGE_FUEL_KEY = 'combustible_fuel_v1';
 const KOFI_DONATION_URL = 'https://ko-fi.com/U1D02BMLEE';
 const SUITE_HOME_URL = 'https://xiviot.com/';
@@ -102,11 +103,14 @@ export class AppController {
   private predictionData: FuelPredictionPayload | null = null;
 
   private mapCanvasEl: HTMLCanvasElement | null = null;
+  private mobileTopBarEl: HTMLElement | null = null;
   private topControlsEl: HTMLElement | null = null;
   private sheetEl: HTMLElement | null = null;
   private sheetBodyEl: HTMLElement | null = null;
   private sheetHeaderTitleEl: HTMLElement | null = null;
   private sheetHeaderMetaEl: HTMLElement | null = null;
+  private railThemeBtnEl: HTMLButtonElement | null = null;
+  private desktopPanelSubtitleEl: HTMLElement | null = null;
   private provinceModalEl: HTMLElement | null = null;
   private iosModalEl: HTMLElement | null = null;
   private bootOverlayEl: HTMLElement | null = null;
@@ -174,7 +178,6 @@ export class AppController {
       this.map.setTheme(this.isDark);
     }
 
-    // Comprobar geolocalización y predicción semanal en segundo plano sin bloquear la carga inicial
     this.initGrantedGpsInBackground(Boolean(deepStationId));
     this.loadPredictionsInBackground();
 
@@ -291,7 +294,14 @@ export class AppController {
   }
 
   private initTheme(): void {
-    const saved = localStorage.getItem(STORAGE_THEME_KEY);
+    let saved = localStorage.getItem(STORAGE_THEME_KEY);
+    if (!saved) {
+      const legacy = localStorage.getItem(LEGACY_THEME_KEY);
+      if (legacy === 'dark' || legacy === 'light') {
+        saved = legacy;
+        localStorage.setItem(STORAGE_THEME_KEY, legacy);
+      }
+    }
     if (saved === 'dark') {
       this.isDark = true;
     } else if (saved === 'light') {
@@ -299,15 +309,39 @@ export class AppController {
     } else {
       this.isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
     }
+    this.applyThemeToDom();
+  }
+
+  private applyThemeToDom(): void {
     document.documentElement.classList.toggle('dark', this.isDark);
+    const meta = document.getElementById('theme-color-meta');
+    if (meta) {
+      meta.setAttribute('content', this.isDark ? '#0e1514' : '#f4fbf9');
+    }
   }
 
   private toggleTheme(): void {
     this.isDark = !this.isDark;
     localStorage.setItem(STORAGE_THEME_KEY, this.isDark ? 'dark' : 'light');
-    document.documentElement.classList.toggle('dark', this.isDark);
+    this.applyThemeToDom();
     this.map?.setTheme(this.isDark);
+    this.updateThemeButtons();
     this.renderTopControls();
+  }
+
+  private updateThemeButtons(): void {
+    if (this.railThemeBtnEl) {
+      this.railThemeBtnEl.innerHTML = iconSvg(this.isDark ? 'sun' : 'moon', 'h-5 w-5', 20);
+      this.railThemeBtnEl.setAttribute(
+        'aria-label',
+        this.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'
+      );
+      this.railThemeBtnEl.setAttribute(
+        'title',
+        this.isDark ? 'Modo claro' : 'Modo oscuro'
+      );
+    }
+    this.renderMobileTopBar();
   }
 
   private initFuel(): void {
@@ -323,6 +357,7 @@ export class AppController {
     localStorage.setItem(STORAGE_FUEL_KEY, fuel);
     this.recomputeFuelStations();
     this.renderTopControls();
+    this.renderDesktopPanelHeader();
     this.renderSheetContent();
     this.updatePageMetadata();
   }
@@ -334,6 +369,7 @@ export class AppController {
     this.selectedStation = null;
     this.searchQuery = '';
     this.renderProvinceGate();
+    this.renderDesktopPanelHeader();
     this.renderTopControls();
     this.renderTabBars();
     this.updatePageMetadata();
@@ -356,6 +392,7 @@ export class AppController {
   private async loadActiveProvince(): Promise<void> {
     if (!this.activeProvince) return;
     this.dataMode = 'loading';
+    this.renderDesktopPanelHeader();
     this.renderTopControls();
     this.renderSheetContent();
 
@@ -372,6 +409,7 @@ export class AppController {
     }
 
     this.recomputeFuelStations();
+    this.renderDesktopPanelHeader();
     this.renderTopControls();
     this.renderSheetContent();
   }
@@ -379,6 +417,7 @@ export class AppController {
   private async loadStaticBackup(): Promise<void> {
     if (!this.activeProvince) return;
     this.dataMode = 'loading';
+    this.renderDesktopPanelHeader();
     this.renderTopControls();
     this.renderSheetContent();
 
@@ -393,6 +432,7 @@ export class AppController {
       this.dataMode = 'offline-empty';
     }
 
+    this.renderDesktopPanelHeader();
     this.renderTopControls();
     this.renderSheetContent();
   }
@@ -533,55 +573,94 @@ export class AppController {
 
   private renderShell(): void {
     this.root.innerHTML = `
-      <div class="relative h-[100dvh] w-full overflow-hidden bg-neutral-100 dark:bg-[#0f0f0f] lg:flex">
-        <!-- Panel lateral en Desktop / Hoja inferior en Móvil -->
+      <div class="relative flex h-[100dvh] w-full overflow-hidden bg-[var(--md-surface)] text-[var(--md-on-surface)]">
+        <!-- Navigation Rail lateral M3 (solo Escritorio >= 1024px) -->
         <aside
-          id="sheet-container"
-          class="sheet-transition fixed inset-x-0 bottom-[64px] z-30 flex h-[calc(100dvh-232px)] flex-col rounded-t-3xl border-t border-neutral-200 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:static lg:inset-auto lg:h-full lg:w-[410px] lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-r lg:shadow-none"
-          style="transform: translateY(42%);"
+          aria-label="Navegación principal"
+          class="hidden lg:sticky lg:top-0 lg:flex lg:h-[100dvh] lg:w-[88px] lg:shrink-0 lg:flex-col lg:items-center lg:justify-between border-r border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)] py-4"
         >
-          <!-- Tirador móvil -->
-          <div id="sheet-drag-handle" class="flex cursor-grab select-none flex-col items-center pt-2.5 pb-2 active:cursor-grabbing lg:hidden">
-            <div class="h-1.5 w-11 rounded-full bg-neutral-300 dark:bg-neutral-600"></div>
-            <div class="mt-2 flex w-full items-center justify-between px-5">
-              <span id="sheet-header-title" class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">Explorar estaciones</span>
-              <span id="sheet-header-meta" class="text-xs text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0"></span>
-            </div>
+          <div class="flex flex-col items-center gap-3">
+            <a
+              href="./"
+              aria-label="Combustible by XivIoT"
+              title="Combustible by XivIoT"
+              class="md-focus flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl md-transition hover:opacity-90"
+            >
+              ${brandLogoImg('h-12 w-12 object-cover', 48)}
+            </a>
           </div>
 
-          <!-- Cabecera Desktop con marca completa y vuelta a la Suite -->
-          <div class="hidden lg:flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-neutral-800">
-            <a href="./" aria-label="Combustible by XivIoT" class="inline-flex min-w-0 items-center gap-2.5">
-              ${brandLogoImg('h-10 w-10 shrink-0 rounded-xl object-cover shadow-sm')}
-              <div class="min-w-0">
-                <span class="block truncate text-sm font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
-                <span class="block truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">Precios oficiales · Previsión 7 días</span>
-              </div>
+          <nav id="tab-bar-desktop" aria-label="Secciones" class="flex w-full flex-col items-center gap-2"></nav>
+
+          <div class="flex flex-col items-center gap-2">
+            <button
+              type="button"
+              id="rail-theme-toggle"
+              aria-label="${this.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}"
+              title="${this.isDark ? 'Modo claro' : 'Modo oscuro'}"
+              class="md-focus md-transition flex h-11 w-11 items-center justify-center rounded-full text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)] active:scale-95"
+            >
+              ${iconSvg(this.isDark ? 'sun' : 'moon', 'h-5 w-5', 20)}
+            </button>
+
+            <a
+              href="${KOFI_DONATION_URL}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-action="kofi-footer-donate"
+              aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
+              title="Donación en Ko-fi"
+              class="md-focus md-transition flex h-11 w-11 items-center justify-center rounded-full text-[var(--md-on-surface-variant)] hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)] active:scale-95"
+            >
+              ${iconSvg('kofi', 'h-5 w-5', 20)}
             </a>
+
             <a
               href="${SUITE_HOME_URL}"
               aria-label="Volver a la Suite"
-              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-100 active:scale-[0.98] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 whitespace-nowrap"
+              title="Volver a la Suite"
+              class="md-focus md-transition flex flex-col items-center justify-center gap-0.5 rounded-2xl px-2 py-1.5 text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)]"
             >
-              ${iconSvg('arrow-left', 'h-3.5 w-3.5')}
-              <span>Volver a la Suite</span>
+              ${iconSvg('arrow-left', 'h-4 w-4', 16)}
+              <span class="text-[11px] font-medium leading-none">Suite</span>
             </a>
           </div>
+        </aside>
 
-          <!-- Contenido scrollable con scroll nativo -->
-          <div id="sheet-body" class="native-scroll flex-1 overflow-y-auto px-4 pb-6 pt-1 lg:px-5 lg:pt-4"></div>
+        <!-- Panel paralelo en Escritorio / Bottom Sheet deslizable en Móvil y Tablet -->
+        <aside
+          id="sheet-container"
+          class="sheet-transition fixed inset-x-0 bottom-[calc(68px+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex h-[calc(100dvh-236px)] w-full max-w-2xl flex-col rounded-t-[28px] border-t border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)] md:px-1 lg:static lg:inset-auto lg:mx-0 lg:h-full lg:w-[400px] lg:max-w-none lg:shrink-0 lg:rounded-none lg:border-t-0 lg:border-r lg:bg-[var(--md-surface)] lg:px-0"
+          style="transform: translateY(42%);"
+        >
+          <!-- Tirador táctil móvil/tablet -->
+          <div id="sheet-drag-handle" class="flex cursor-grab select-none flex-col items-center pt-2.5 pb-2 active:cursor-grabbing lg:hidden">
+            <div class="h-1 w-10 rounded-full bg-[var(--md-outline-variant)]"></div>
+            <div class="mt-2.5 flex w-full items-center justify-between gap-2 px-5">
+              <span id="sheet-header-title" class="truncate text-sm font-semibold text-[var(--md-on-surface)]">Explorar estaciones</span>
+              <span id="sheet-header-meta" class="shrink-0 text-xs font-medium text-[var(--md-on-surface-variant)] tabular-nums"></span>
+            </div>
+          </div>
 
-          <!-- Barra inferior de 3 pestañas en Desktop -->
-          <nav
-            id="tab-bar-desktop"
-            aria-label="Navegación principal"
-            class="hidden lg:grid grid-cols-3 border-t border-neutral-200 bg-white/95 dark:border-neutral-800 dark:bg-[#171717]/95"
-          ></nav>
+          <!-- Cabecera de panel en Escritorio -->
+          <div class="hidden lg:flex items-center justify-between gap-3 border-b border-[var(--md-outline-variant)]/40 px-5 py-4">
+            <div class="min-w-0">
+              <h1 class="truncate text-base font-bold tracking-tight text-[var(--md-on-surface)]">
+                Combustible by XivIoT
+              </h1>
+              <p id="desktop-panel-subtitle" class="mt-0.5 truncate text-xs text-[var(--md-on-surface-variant)]">
+                Precios oficiales · Previsión 7 días
+              </p>
+            </div>
+          </div>
 
-          <!-- Pie de página permanente en Desktop con acceso directo a Donación Ko-fi -->
-          <footer class="hidden lg:flex items-center justify-between gap-2 border-t border-neutral-200 bg-neutral-50/80 px-4 py-1.5 dark:border-neutral-800 dark:bg-[#121212]">
-            <span class="truncate text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-              Combustible by XivIoT · MITECO
+          <!-- Contenido scrollable sin barra del sistema -->
+          <div id="sheet-body" class="native-scroll flex-1 overflow-y-auto px-4 pb-6 pt-1 sm:px-6 lg:px-5 lg:pt-4"></div>
+
+          <!-- Pie de página permanente en Escritorio -->
+          <footer class="hidden lg:flex items-center justify-between gap-2 border-t border-[var(--md-outline-variant)]/40 bg-[var(--md-surface-container-low)] px-5 py-2">
+            <span class="truncate text-[11px] font-medium text-[var(--md-on-surface-variant)]">
+              Datos oficiales · MITECO
             </span>
             <a
               href="${KOFI_DONATION_URL}"
@@ -589,9 +668,9 @@ export class AppController {
               rel="noopener noreferrer"
               data-action="kofi-footer-donate"
               aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
-              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-100 active:scale-[0.98] dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+              class="md-focus md-transition inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-lowest)] px-3.5 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] active:scale-[0.98] whitespace-nowrap"
             >
-              ${iconSvg('kofi', 'h-4 w-4')}
+              ${iconSvg('kofi', 'h-3.5 w-3.5', 14)}
               <span>Donación</span>
             </a>
           </footer>
@@ -601,40 +680,46 @@ export class AppController {
         <main class="relative h-full w-full flex-1 overflow-hidden">
           <canvas id="fuel-map-canvas" class="map-canvas block h-full w-full"></canvas>
 
-          <!-- Controles flotantes superiores sobre el mapa -->
+          <!-- Top App Bar compacta (solo Móvil/Tablet < 1024px) -->
+          <header
+            id="mobile-top-bar"
+            class="glass-bar pt-safe fixed inset-x-0 top-0 z-30 border-b border-[var(--md-outline-variant)]/35 lg:hidden"
+          ></header>
+
+          <!-- Controles flotantes de búsqueda rápida (provincia + carburante) sobre el mapa -->
           <div
             id="top-controls"
-            class="pointer-events-none absolute inset-x-0 top-0 z-20 pt-safe"
+            class="pointer-events-none absolute inset-x-0 top-[calc(56px+env(safe-area-inset-top,0px))] z-20 lg:top-0"
           ></div>
 
-          <!-- Controles accesibles de zoom (+/-) en el mapa -->
-          <div class="pointer-events-auto absolute right-3 top-[196px] z-20 flex flex-col gap-1.5 lg:top-auto lg:bottom-6 lg:right-5">
+          <!-- Controles accesibles de zoom (+/-) -->
+          <div class="pointer-events-auto absolute right-3 top-[calc(182px+env(safe-area-inset-top,0px))] z-20 flex flex-col gap-2 lg:bottom-6 lg:right-5 lg:top-auto">
             <button
               type="button"
               id="map-zoom-in"
               aria-label="Acercar mapa"
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/92 text-lg font-bold text-neutral-900 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800"
-            >+</button>
+              class="md-focus md-transition flex h-11 w-11 items-center justify-center rounded-full border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/92 text-[var(--md-on-surface)] backdrop-blur-md hover:bg-[var(--md-surface-container-high)] active:scale-95"
+            >${iconSvg('plus', 'h-5 w-5', 20)}</button>
             <button
               type="button"
               id="map-zoom-out"
               aria-label="Alejar mapa"
-              class="flex h-11 w-11 items-center justify-center rounded-xl bg-white/92 text-lg font-bold text-neutral-900 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800"
-            >−</button>
+              class="md-focus md-transition flex h-11 w-11 items-center justify-center rounded-full border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/92 text-[var(--md-on-surface)] backdrop-blur-md hover:bg-[var(--md-surface-container-high)] active:scale-95"
+            >${iconSvg('minus', 'h-5 w-5', 20)}</button>
           </div>
         </main>
 
-        <!-- Barra inferior fija móvil (3 pestañas nativas) -->
+        <!-- Bottom Navigation Bar M3 fija en móvil/tablet -->
         <nav
           id="tab-bar-mobile"
           aria-label="Navegación principal"
-          class="pb-safe fixed inset-x-0 bottom-0 z-40 grid h-[calc(64px+env(safe-area-inset-bottom,0px))] grid-cols-3 items-center border-t border-neutral-200 bg-white/95 backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 lg:hidden"
+          class="glass-bar pb-safe fixed inset-x-0 bottom-0 z-40 grid h-[calc(68px+env(safe-area-inset-bottom,0px))] grid-cols-3 items-center border-t border-[var(--md-outline-variant)]/45 lg:hidden"
         ></nav>
 
         <!-- Notificación flotante de donación Ko-fi -->
         <div id="kofi-donation-toast" class="hidden"></div>
 
-        <!-- Selector de provincia -->
+        <!-- Selector de provincia (Bottom sheet en móvil / diálogo centrado en escritorio) -->
         <div id="province-gate" class="hidden"></div>
 
         <!-- Guía de instalación iOS Safari -->
@@ -646,11 +731,14 @@ export class AppController {
     `;
 
     this.mapCanvasEl = this.root.querySelector('#fuel-map-canvas');
+    this.mobileTopBarEl = this.root.querySelector('#mobile-top-bar');
     this.topControlsEl = this.root.querySelector('#top-controls');
     this.sheetEl = this.root.querySelector('#sheet-container');
     this.sheetBodyEl = this.root.querySelector('#sheet-body');
     this.sheetHeaderTitleEl = this.root.querySelector('#sheet-header-title');
     this.sheetHeaderMetaEl = this.root.querySelector('#sheet-header-meta');
+    this.railThemeBtnEl = this.root.querySelector('#rail-theme-toggle');
+    this.desktopPanelSubtitleEl = this.root.querySelector('#desktop-panel-subtitle');
     this.provinceModalEl = this.root.querySelector('#province-gate');
     this.iosModalEl = this.root.querySelector('#ios-install-modal');
     this.bootOverlayEl = this.root.querySelector('#boot-loading-overlay');
@@ -658,10 +746,65 @@ export class AppController {
 
     this.applySheetTransform();
     this.renderBootOverlay();
+    this.renderMobileTopBar();
+    this.renderDesktopPanelHeader();
     this.renderTopControls();
     this.renderTabBars();
     this.renderSheetContent();
     this.renderDonationToast();
+  }
+
+  private renderDesktopPanelHeader(): void {
+    if (!this.desktopPanelSubtitleEl) return;
+    const fuelLabel =
+      PRIMARY_FUELS.find((f) => f.key === this.activeFuel)?.label || 'Gasolina 95';
+    if (!this.activeProvince) {
+      this.desktopPanelSubtitleEl.textContent = 'Precios oficiales · Previsión 7 días';
+      return;
+    }
+    const status = this.getShortStatusToken();
+    this.desktopPanelSubtitleEl.textContent = `${this.activeProvince.name} · ${fuelLabel}${status ? ` · ${status}` : ''}`;
+  }
+
+  private renderMobileTopBar(): void {
+    if (!this.mobileTopBarEl) return;
+    this.mobileTopBarEl.innerHTML = `
+      <div class="flex h-14 items-center justify-between gap-2 px-3 sm:px-5">
+        <a
+          href="./"
+          aria-label="Combustible by XivIoT"
+          class="md-focus flex min-w-0 items-center gap-2.5"
+        >
+          ${brandLogoImg('h-8 w-8 shrink-0 rounded-xl object-cover', 32)}
+          <span class="truncate text-sm font-bold tracking-tight text-[var(--md-on-surface)]">
+            Combustible
+          </span>
+        </a>
+
+        <div class="flex shrink-0 items-center gap-1">
+          <a
+            href="${SUITE_HOME_URL}"
+            aria-label="Volver a la Suite"
+            class="md-focus md-transition inline-flex h-11 shrink-0 items-center gap-1 rounded-full px-3 text-xs font-semibold text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)] whitespace-nowrap"
+          >
+            ${iconSvg('arrow-left', 'h-4 w-4', 16)}
+            <span>Suite</span>
+          </a>
+          <button
+            type="button"
+            data-action="mobile-toggle-theme"
+            aria-label="${this.isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}"
+            class="md-focus md-transition flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)] active:scale-95"
+          >
+            ${iconSvg(this.isDark ? 'sun' : 'moon', 'h-5 w-5', 20)}
+          </button>
+        </div>
+      </div>
+    `;
+
+    this.mobileTopBarEl
+      .querySelector('[data-action="mobile-toggle-theme"]')
+      ?.addEventListener('click', () => this.toggleTheme());
   }
 
   private renderBootOverlay(): void {
@@ -677,27 +820,42 @@ export class AppController {
       : 'Cargando estación…';
 
     this.bootOverlayEl.className =
-      'fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-neutral-50/96 backdrop-blur-md dark:bg-[#0f0f0f]/96';
+      'fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-[var(--md-surface)]/95 backdrop-blur-md';
     this.bootOverlayEl.innerHTML = `
-      <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl shadow-lg">
-        ${brandLogoImg('h-20 w-20 object-cover')}
+      <div class="flex h-20 w-20 items-center justify-center overflow-hidden rounded-[24px] border border-[var(--md-outline-variant)]/40">
+        ${brandLogoImg('h-20 w-20 object-cover', 80)}
       </div>
-      <div class="text-base font-bold tracking-tight text-neutral-950 dark:text-white">
+      <div class="text-base font-bold tracking-tight text-[var(--md-on-surface)]">
         Combustible by XivIoT
       </div>
-      <div class="flex items-center gap-2.5 text-sm font-semibold text-neutral-700 dark:text-neutral-200">
-        <span class="h-4 w-4 animate-spin rounded-full border-2 border-neutral-900 border-t-transparent dark:border-white dark:border-t-transparent"></span>
+      <div class="flex items-center gap-2.5 text-sm font-medium text-[var(--md-on-surface-variant)]">
+        <span class="h-4 w-4 animate-spin rounded-full border-2 border-[var(--md-primary)] border-t-transparent"></span>
         <span>${subtitle}</span>
       </div>
     `;
   }
 
   private bindShellEvents(): void {
+    this.railThemeBtnEl?.addEventListener('click', () => this.toggleTheme());
+
     this.root.querySelector('#map-zoom-in')?.addEventListener('click', () => {
       this.map?.zoomIn();
     });
     this.root.querySelector('#map-zoom-out')?.addEventListener('click', () => {
       this.map?.zoomOut();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (this.showIOSGuide) {
+        this.showIOSGuide = false;
+        this.renderIOSGuide();
+      } else if (this.showProvinceGate && this.activeProvince) {
+        this.showProvinceGate = false;
+        this.renderProvinceGate();
+      } else if (this.showDonationToast) {
+        this.dismissDonationToast();
+      }
     });
 
     const handle = this.root.querySelector('#sheet-drag-handle') as HTMLElement | null;
@@ -786,69 +944,50 @@ export class AppController {
     });
   }
 
+  private getShortStatusToken(): string {
+    if (!this.activeProvince) return '';
+    if (this.dataMode === 'loading') return 'Cargando…';
+    if (this.dataMode === 'online') return `${this.fuelStations.length} estaciones`;
+    if (this.dataMode === 'offline-cache') return `Offline (${this.ageMinutes ?? 1} min)`;
+    if (this.dataMode === 'offline-backup') return 'Respaldo Offline';
+    return 'Sin conexión';
+  }
+
   private renderTopControls(): void {
     if (!this.topControlsEl) return;
 
     const provLabel = this.activeProvince ? this.activeProvince.name : 'Elegir provincia';
     const showInstallBtn =
       !this.pwaState.isInstalled && (this.pwaState.canInstall || this.pwaState.isIOS);
-
-    const statusText = this.getStatusLineText();
+    const statusInfo = this.getStatusBannerInfo();
 
     this.topControlsEl.innerHTML = `
-      <div class="mx-auto flex w-full max-w-4xl flex-col gap-1.5 px-3 pt-2.5 sm:px-4 lg:gap-2 lg:pt-3">
-        <!-- Marca compacta y vuelta a la Suite en móvil -->
-        <div class="flex items-center justify-between gap-2 lg:hidden">
-          <a
-            href="./"
-            aria-label="Combustible by XivIoT"
-            class="pointer-events-auto inline-flex min-h-[36px] min-w-0 items-center gap-2 rounded-xl bg-white/92 px-2.5 py-1 shadow-sm ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15"
-          >
-            ${brandLogoImg('h-5 w-5 shrink-0 rounded-md object-cover')}
-            <span class="truncate text-xs font-bold tracking-tight text-neutral-950 dark:text-white">Combustible by XivIoT</span>
-          </a>
-          <a
-            href="${SUITE_HOME_URL}"
-            aria-label="Volver a la Suite"
-            class="pointer-events-auto inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-white/92 px-2.5 py-1 text-xs font-semibold text-neutral-800 shadow-sm ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-[0.98] dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800 whitespace-nowrap"
-          >
-            ${iconSvg('arrow-left', 'h-3.5 w-3.5')}
-            <span>Volver a la Suite</span>
-          </a>
-        </div>
-
+      <div class="mx-auto flex w-full max-w-4xl flex-col gap-2 px-3 pt-2.5 sm:px-5 lg:pt-4">
         <!-- Fila 1: Selector de provincia y acciones rápidas -->
         <div class="flex items-center justify-between gap-2">
           <button
             type="button"
             data-action="open-province"
-            class="pointer-events-auto flex min-h-[44px] max-w-[190px] items-center gap-1.5 rounded-xl bg-white/92 px-3.5 text-xs font-semibold text-neutral-950 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-[0.98] dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800 dark:active:bg-neutral-700 sm:max-w-[240px] sm:text-sm"
+            class="md-focus md-transition pointer-events-auto flex h-11 max-w-[210px] items-center gap-1.5 rounded-full border border-[var(--md-outline-variant)]/60 bg-[var(--md-surface-container-low)]/94 px-4 text-xs font-semibold text-[var(--md-on-surface)] backdrop-blur-md hover:bg-[var(--md-surface-container-high)] active:scale-[0.98] sm:max-w-[260px] sm:text-sm"
           >
+            ${iconSvg('map-pin', 'h-4 w-4 shrink-0 text-[var(--md-primary)]', 16)}
             <span class="truncate">${escapeHtml(provLabel)}</span>
-            ${iconSvg('chevron-down', 'h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400')}
+            ${iconSvg('chevron-down', 'h-4 w-4 shrink-0 text-[var(--md-on-surface-variant)]', 16)}
           </button>
 
-          <div class="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+          <div class="pointer-events-auto flex items-center gap-2">
             <button
               type="button"
               data-action="locate"
               aria-label="Centrar en mi ubicación GPS"
-              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-md ring-1 backdrop-blur-md transition active:scale-95 ${
+              title="Mi ubicación GPS"
+              class="md-focus md-transition flex h-11 w-11 shrink-0 items-center justify-center rounded-full border backdrop-blur-md active:scale-95 ${
                 this.userLocation
-                  ? 'bg-neutral-900 text-white ring-neutral-900 hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:ring-white dark:hover:bg-neutral-200'
-                  : 'bg-white/92 text-neutral-800 ring-black/10 hover:bg-white dark:bg-[#171717]/92 dark:text-neutral-200 dark:ring-white/15 dark:hover:bg-neutral-800'
+                  ? 'border-[var(--md-primary)] bg-[var(--md-primary)] text-[var(--md-on-primary)] hover:opacity-92'
+                  : 'border-[var(--md-outline-variant)]/60 bg-[var(--md-surface-container-low)]/94 text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
               }"
             >
-              ${iconSvg('locate', `h-5 w-5 ${this.gpsLoading ? 'animate-spin' : ''}`)}
-            </button>
-
-            <button
-              type="button"
-              data-action="toggle-theme"
-              aria-label="Cambiar modo claro u oscuro"
-              class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/92 text-neutral-800 shadow-md ring-1 ring-black/10 backdrop-blur-md transition hover:bg-white active:scale-95 dark:bg-[#171717]/92 dark:text-neutral-100 dark:ring-white/15 dark:hover:bg-neutral-800"
-            >
-              ${iconSvg(this.isDark ? 'sun' : 'moon', 'h-5 w-5')}
+              ${iconSvg('locate', `h-5 w-5 ${this.gpsLoading ? 'animate-spin' : ''}`, 20)}
             </button>
 
             ${
@@ -856,9 +995,9 @@ export class AppController {
                 ? `<button
                     type="button"
                     data-action="install-pwa"
-                    class="flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl bg-neutral-900 px-3 text-xs font-semibold text-white shadow-md transition hover:bg-neutral-800 active:scale-95 whitespace-nowrap dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+                    class="md-focus md-transition flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-[var(--md-primary)] px-4 text-xs font-semibold text-[var(--md-on-primary)] hover:opacity-92 active:scale-95 whitespace-nowrap"
                   >
-                    ${iconSvg('download', 'h-4 w-4')}
+                    ${iconSvg('download', 'h-4 w-4', 16)}
                     <span class="hidden sm:inline">Instalar</span>
                   </button>`
                 : ''
@@ -866,11 +1005,11 @@ export class AppController {
           </div>
         </div>
 
-        <!-- Selector rápido de carburante en 1 toque -->
+        <!-- Selector segmentado M3 de carburante en 1 toque -->
         <div
           role="tablist"
           aria-label="Tipo de combustible"
-          class="pointer-events-auto grid grid-cols-4 gap-1 rounded-2xl bg-white/92 p-1 shadow-md ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15"
+          class="pointer-events-auto grid grid-cols-4 gap-1 rounded-full border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/94 p-1 backdrop-blur-md"
         >
           ${PRIMARY_FUELS.map((f) => {
             const active = f.key === this.activeFuel;
@@ -880,10 +1019,10 @@ export class AppController {
                 role="tab"
                 aria-selected="${active ? 'true' : 'false'}"
                 data-fuel="${f.key}"
-                class="min-h-[44px] rounded-xl px-1.5 text-center text-xs font-semibold transition whitespace-nowrap sm:text-sm ${
+                class="md-focus md-transition min-h-[40px] rounded-full px-2 text-center text-xs font-semibold whitespace-nowrap sm:text-sm ${
                   active
-                    ? 'bg-neutral-900 text-white shadow-sm dark:bg-white dark:text-neutral-950'
-                    : 'text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
+                    ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                    : 'text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)]'
                 }"
               >
                 ${f.label}
@@ -892,23 +1031,20 @@ export class AppController {
           }).join('')}
         </div>
 
-        <!-- Estado Online / Offline (sin mencionar API) -->
+        <!-- Estado Online / Offline accesible (icono + texto) -->
         ${
-          statusText
-            ? `<div class="pointer-events-auto flex items-center justify-between gap-2 self-start rounded-xl bg-white/92 px-3 py-1.5 text-xs font-medium shadow-sm ring-1 ring-black/10 backdrop-blur-md dark:bg-[#171717]/92 dark:ring-white/15">
-                <span class="${
-                  this.dataMode === 'online'
-                    ? 'font-semibold text-neutral-900 dark:text-white'
-                    : 'text-neutral-600 dark:text-neutral-300'
-                }">${statusText}</span>
+          statusInfo
+            ? `<div class="pointer-events-auto inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-1 self-start rounded-full border px-3 py-1.5 text-xs font-medium backdrop-blur-md ${statusInfo.cls}">
+                ${iconSvg(statusInfo.icon, 'h-3.5 w-3.5 shrink-0', 14)}
+                <span class="truncate">${statusInfo.text}</span>
                 ${
                   this.dataMode === 'offline-empty' || this.dataMode === 'offline-cache'
-                    ? `<button type="button" data-action="retry-online" class="min-h-[28px] px-1 font-semibold text-neutral-900 underline underline-offset-2 dark:text-white whitespace-nowrap">Reintentar</button>`
+                    ? `<button type="button" data-action="retry-online" class="md-focus px-1 font-semibold underline underline-offset-2 whitespace-nowrap">Reintentar</button>`
                     : ''
                 }
                 ${
                   this.dataMode === 'offline-empty'
-                    ? `<button type="button" data-action="load-backup" class="min-h-[28px] px-1 font-semibold text-neutral-700 underline underline-offset-2 dark:text-neutral-300 whitespace-nowrap">Ver respaldo Offline</button>`
+                    ? `<button type="button" data-action="load-backup" class="md-focus px-1 font-semibold underline underline-offset-2 whitespace-nowrap">Ver respaldo</button>`
                     : ''
                 }
               </div>`
@@ -930,10 +1066,6 @@ export class AppController {
       ?.addEventListener('click', () => this.triggerLocateUser(false));
 
     this.topControlsEl
-      .querySelector('[data-action="toggle-theme"]')
-      ?.addEventListener('click', () => this.toggleTheme());
-
-    this.topControlsEl
       .querySelector('[data-action="install-pwa"]')
       ?.addEventListener('click', () => this.handleInstallClick());
 
@@ -953,20 +1085,46 @@ export class AppController {
     });
   }
 
-  private getStatusLineText(): string {
-    if (!this.activeProvince) return '';
-    if (this.dataMode === 'loading') return 'Cargando precios Online…';
+  private getStatusBannerInfo(): {
+    text: string;
+    icon: 'check' | 'warning' | 'refresh';
+    cls: string;
+  } | null {
+    if (!this.activeProvince) return null;
+    if (this.dataMode === 'loading') {
+      return {
+        text: 'Actualizando precios…',
+        icon: 'refresh',
+        cls: 'border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/92 text-[var(--md-on-surface-variant)]',
+      };
+    }
     if (this.dataMode === 'online') {
-      return `Online · ${this.fuelStations.length} estaciones`;
+      return {
+        text: `Online · ${this.fuelStations.length} estaciones`,
+        icon: 'check',
+        cls: 'border-[var(--md-success)]/30 bg-[var(--md-success-container)]/92 text-[var(--md-on-success-container)]',
+      };
     }
     if (this.dataMode === 'offline-cache') {
       const mins = this.ageMinutes ?? 1;
-      return `Offline · Últimos precios (hace ${mins} min)`;
+      return {
+        text: `Offline · Hace ${mins} min`,
+        icon: 'warning',
+        cls: 'border-[var(--md-warning)]/35 bg-[var(--md-warning-container)]/94 text-[var(--md-on-warning-container)]',
+      };
     }
     if (this.dataMode === 'offline-backup') {
-      return `Offline · Respaldo guardado (${this.fuelStations.length} estaciones)`;
+      return {
+        text: `Offline · Respaldo (${this.fuelStations.length})`,
+        icon: 'warning',
+        cls: 'border-[var(--md-warning)]/35 bg-[var(--md-warning-container)]/94 text-[var(--md-on-warning-container)]',
+      };
     }
-    return 'Offline · No estás conectado';
+    return {
+      text: 'Offline · Sin conexión',
+      icon: 'warning',
+      cls: 'border-[var(--md-error)]/35 bg-[var(--md-error-container)]/94 text-[var(--md-on-error-container)]',
+    };
   }
 
   private async handleInstallClick(): Promise<void> {
@@ -988,29 +1146,50 @@ export class AppController {
       return;
     }
     this.iosModalEl.className =
-      'fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm';
+      'fixed inset-0 z-50 flex items-end justify-center bg-[var(--md-scrim)] backdrop-blur-sm sm:items-center sm:p-4';
     this.iosModalEl.innerHTML = `
-      <div class="w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6 shadow-2xl dark:border-neutral-800 dark:bg-[#171717]">
-        <h2 class="text-lg font-bold text-neutral-950 dark:text-neutral-100">Instalar Combustible by XivIoT</h2>
-        <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-          1. Pulsa el botón <strong>Compartir</strong> en Safari.<br/>
-          2. Desliza y selecciona <strong>Añadir a pantalla de inicio</strong>.
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ios-guide-title"
+        class="md-sheet-in w-full max-w-md rounded-t-[28px] border border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)] p-6 pb-[calc(24px+env(safe-area-inset-bottom,0px))] sm:rounded-[28px] sm:pb-6"
+      >
+        <div class="mx-auto mb-4 h-1 w-10 rounded-full bg-[var(--md-outline-variant)] sm:hidden"></div>
+        <div class="flex items-start justify-between gap-3">
+          <h2 id="ios-guide-title" class="text-lg font-bold tracking-tight text-[var(--md-on-surface)]">
+            Instalar Combustible by XivIoT
+          </h2>
+          <button
+            type="button"
+            id="close-ios-guide-x"
+            aria-label="Cerrar guía"
+            class="md-focus md-transition -mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)]"
+          >
+            ${iconSvg('x', 'h-5 w-5', 20)}
+          </button>
+        </div>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--md-on-surface-variant)]">
+          1. Pulsa el botón <strong class="text-[var(--md-on-surface)]">Compartir</strong> en Safari.<br/>
+          2. Desliza y selecciona <strong class="text-[var(--md-on-surface)]">Añadir a pantalla de inicio</strong>.
         </p>
         <button
           type="button"
           id="close-ios-guide"
-          class="mt-5 min-h-[44px] w-full rounded-xl bg-neutral-900 px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+          class="md-focus md-transition mt-5 min-h-[46px] w-full rounded-full bg-[var(--md-primary)] px-5 text-sm font-semibold text-[var(--md-on-primary)] hover:opacity-92 active:scale-[0.98]"
         >
           Entendido
         </button>
       </div>
     `;
-    this.iosModalEl
-      .querySelector('#close-ios-guide')
-      ?.addEventListener('click', () => {
-        this.showIOSGuide = false;
-        this.renderIOSGuide();
-      });
+    const close = () => {
+      this.showIOSGuide = false;
+      this.renderIOSGuide();
+    };
+    this.iosModalEl.addEventListener('click', (e) => {
+      if (e.target === this.iosModalEl) close();
+    });
+    this.iosModalEl.querySelector('#close-ios-guide')?.addEventListener('click', close);
+    this.iosModalEl.querySelector('#close-ios-guide-x')?.addEventListener('click', close);
   }
 
   private initDonationScheduler(): void {
@@ -1072,22 +1251,22 @@ export class AppController {
     }
 
     this.donationToastEl.className =
-      'pointer-events-none fixed inset-x-3 bottom-[calc(74px+env(safe-area-inset-bottom,0px))] z-[45] mx-auto max-w-sm lg:inset-x-auto lg:bottom-6 lg:right-20 lg:mx-0 lg:w-[356px]';
+      'pointer-events-none fixed inset-x-3 bottom-[calc(78px+env(safe-area-inset-bottom,0px))] z-[45] mx-auto max-w-sm lg:inset-x-auto lg:bottom-6 lg:right-20 lg:mx-0 lg:w-[360px]';
     this.donationToastEl.innerHTML = `
       <div
         role="region"
         aria-label="Apoya Combustible by XivIoT"
-        class="pointer-events-auto rounded-2xl border border-neutral-200 bg-white/95 p-4 shadow-2xl ring-1 ring-black/10 backdrop-blur-xl dark:border-neutral-800 dark:bg-[#171717]/95 dark:ring-white/15"
+        class="md-sheet-in pointer-events-auto rounded-[24px] border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container-low)]/96 p-4 backdrop-blur-xl"
       >
         <div class="flex items-start gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-white">
-            ${iconSvg('kofi', 'h-5 w-5')}
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
+            ${iconSvg('kofi', 'h-5 w-5', 20)}
           </div>
           <div class="min-w-0 flex-1">
-            <p class="text-sm font-bold tracking-tight text-neutral-950 dark:text-white">
+            <p class="text-sm font-bold tracking-tight text-[var(--md-on-surface)]">
               Apoya Combustible by XivIoT
             </p>
-            <p class="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+            <p class="mt-1 text-xs leading-relaxed text-[var(--md-on-surface-variant)]">
               ¿Te ayuda a ahorrar en cada repostaje? Invítanos a un café para mantenerlo gratis y sin anuncios.
             </p>
           </div>
@@ -1095,28 +1274,28 @@ export class AppController {
             type="button"
             id="kofi-toast-close"
             aria-label="Cerrar aviso de donación"
-            class="-mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-neutral-500 transition hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white"
+            class="md-focus md-transition -mr-2 -mt-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)] active:scale-95"
           >
-            ${iconSvg('x', 'h-4 w-4')}
+            ${iconSvg('x', 'h-4 w-4', 16)}
           </button>
         </div>
 
-        <div class="mt-3 flex items-center gap-2">
+        <div class="mt-3.5 flex items-center gap-2">
           <a
             id="kofi-toast-donate"
             href="${KOFI_DONATION_URL}"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
-            class="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+            class="md-focus md-transition flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[var(--md-primary)] px-4 text-xs font-semibold text-[var(--md-on-primary)] hover:opacity-92 active:scale-[0.98]"
           >
-            ${iconSvg('kofi', 'h-4 w-4')}
+            ${iconSvg('kofi', 'h-4 w-4', 16)}
             <span>Donación</span>
           </a>
           <button
             type="button"
             id="kofi-toast-later"
-            class="flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-200 bg-white px-3.5 text-xs font-semibold text-neutral-700 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+            class="md-focus md-transition flex min-h-[44px] items-center justify-center rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-4 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]"
           >
             Ahora no
           </button>
@@ -1139,8 +1318,8 @@ export class AppController {
 
   private renderSheetFooter(): string {
     return `
-      <footer class="mt-4 flex flex-col items-center justify-between gap-2 border-t border-neutral-200 pt-3 pb-1 text-center dark:border-neutral-800 lg:hidden">
-        <span class="text-[11px] font-medium text-neutral-400 dark:text-neutral-500">
+      <footer class="mt-5 flex flex-col items-center justify-between gap-2.5 border-t border-[var(--md-outline-variant)]/40 pt-4 pb-2 text-center lg:hidden">
+        <span class="text-[11px] font-medium text-[var(--md-on-surface-variant)]">
           Combustible by XivIoT · Datos oficiales MITECO
         </span>
         <a
@@ -1149,9 +1328,9 @@ export class AppController {
           rel="noopener noreferrer"
           data-action="kofi-footer-donate"
           aria-label="Donación en Ko-fi (se abre en una nueva pestaña)"
-          class="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-4 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+          class="md-focus md-transition inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container)] px-5 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] active:scale-[0.98]"
         >
-          ${iconSvg('kofi', 'h-4 w-4')}
+          ${iconSvg('kofi', 'h-4 w-4', 16)}
           <span>Donación</span>
         </a>
       </footer>
@@ -1165,30 +1344,47 @@ export class AppController {
       { id: 'favorites', label: 'Favoritas', icon: 'star' },
     ];
 
-    const html = tabs
-      .map((t) => {
-        const active = this.activeTab === t.id && !this.selectedStation;
-        return `
-          <button
-            type="button"
-            data-tab="${t.id}"
-            class="flex min-h-[52px] flex-col items-center justify-center gap-0.5 px-2 transition ${
-              active
-                ? 'text-neutral-950 dark:text-white'
-                : 'text-neutral-400 hover:text-neutral-800 dark:text-neutral-500 dark:hover:text-neutral-200'
-            }"
-          >
-            ${iconSvg(t.id === 'favorites' && active ? 'star-filled' : t.icon, 'h-5 w-5')}
-            <span class="text-[11px] font-semibold tracking-tight whitespace-nowrap">${t.label}</span>
-          </button>
-        `;
-      })
-      .join('');
+    const renderTabMarkup = (isRail: boolean) =>
+      tabs
+        .map((t) => {
+          const active = this.activeTab === t.id && !this.selectedStation;
+          return `
+            <button
+              type="button"
+              data-tab="${t.id}"
+              aria-current="${active ? 'page' : 'false'}"
+              class="md-focus md-transition group flex ${
+                isRail ? 'w-full py-1.5' : 'min-h-[56px] px-2'
+              } flex-col items-center justify-center gap-1"
+            >
+              <span class="md-transition flex h-8 ${
+                isRail ? 'w-14' : 'w-16'
+              } items-center justify-center rounded-full ${
+                active
+                  ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                  : 'text-[var(--md-on-surface-variant)] group-hover:bg-[var(--md-surface-container-high)] group-hover:text-[var(--md-on-surface)]'
+              }">
+                ${iconSvg(t.id === 'favorites' && active ? 'star-filled' : t.icon, 'h-5 w-5', 20)}
+              </span>
+              <span class="text-[11px] leading-none whitespace-nowrap ${
+                active
+                  ? 'font-semibold text-[var(--md-on-surface)]'
+                  : 'font-medium text-[var(--md-on-surface-variant)]'
+              }">${t.label}</span>
+            </button>
+          `;
+        })
+        .join('');
 
-    ['#tab-bar-mobile', '#tab-bar-desktop'].forEach((selector) => {
+    const configs: Array<{ selector: string; isRail: boolean }> = [
+      { selector: '#tab-bar-mobile', isRail: false },
+      { selector: '#tab-bar-desktop', isRail: true },
+    ];
+
+    configs.forEach(({ selector, isRail }) => {
       const nav = this.root.querySelector(selector);
       if (!nav) return;
-      nav.innerHTML = html;
+      nav.innerHTML = renderTabMarkup(isRail);
       nav.querySelectorAll('[data-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const id = btn.getAttribute('data-tab') as TabId | null;
@@ -1217,19 +1413,25 @@ export class AppController {
     const canDismiss = Boolean(this.activeProvince);
 
     this.provinceModalEl.className =
-      'fixed inset-0 z-50 flex flex-col bg-neutral-50/98 backdrop-blur-md dark:bg-[#0f0f0f]/98';
+      'fixed inset-0 z-50 flex items-end justify-center bg-[var(--md-scrim)] backdrop-blur-sm sm:items-center sm:p-6';
     this.provinceModalEl.innerHTML = `
-      <div class="mx-auto flex h-full w-full max-w-3xl flex-col px-4 py-5 sm:px-6">
-        <!-- Cabecera superior con marca completa y vuelta a la Suite -->
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="province-gate-title"
+        class="md-sheet-in flex h-[88dvh] w-full max-w-3xl flex-col rounded-t-[28px] border border-[var(--md-outline-variant)]/45 bg-[var(--md-surface)] px-4 pt-3 pb-[calc(16px+env(safe-area-inset-bottom,0px))] sm:h-[80dvh] sm:rounded-[28px] sm:p-6"
+      >
+        <div class="mx-auto mb-3 h-1 w-10 rounded-full bg-[var(--md-outline-variant)] sm:hidden"></div>
+
         <header class="flex items-center justify-between gap-3">
           <div class="inline-flex min-w-0 items-center gap-3">
-            ${brandLogoImg('h-12 w-12 shrink-0 rounded-xl object-cover shadow-sm')}
+            ${brandLogoImg('h-11 w-11 shrink-0 rounded-2xl object-cover', 44)}
             <div class="min-w-0">
-              <h1 class="truncate text-base font-bold tracking-tight text-neutral-950 dark:text-white">
-                Combustible by XivIoT
-              </h1>
-              <p class="truncate text-xs text-neutral-500 dark:text-neutral-400">
-                Elige provincia para comparar gasolineras en España
+              <h2 id="province-gate-title" class="truncate text-base font-bold tracking-tight text-[var(--md-on-surface)] sm:text-lg">
+                Elige tu provincia
+              </h2>
+              <p class="truncate text-xs text-[var(--md-on-surface-variant)]">
+                Combustible by XivIoT · 52 provincias
               </p>
             </div>
           </div>
@@ -1237,10 +1439,11 @@ export class AppController {
             <a
               href="${SUITE_HOME_URL}"
               aria-label="Volver a la Suite"
-              class="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-50 active:scale-[0.98] dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-100 dark:hover:bg-neutral-800 whitespace-nowrap"
+              class="md-focus md-transition inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-3.5 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] whitespace-nowrap"
             >
-              ${iconSvg('arrow-left', 'h-4 w-4')}
-              <span>Volver a la Suite</span>
+              ${iconSvg('arrow-left', 'h-4 w-4', 16)}
+              <span class="hidden sm:inline">Volver a la Suite</span>
+              <span class="sm:hidden">Suite</span>
             </a>
             ${
               canDismiss
@@ -1248,9 +1451,9 @@ export class AppController {
                     type="button"
                     id="close-province-gate"
                     aria-label="Cerrar selector"
-                    class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-200 dark:hover:bg-neutral-800"
+                    class="md-focus md-transition flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]"
                   >
-                    ${iconSvg('x', 'h-5 w-5')}
+                    ${iconSvg('x', 'h-5 w-5', 20)}
                   </button>`
                 : ''
             }
@@ -1259,33 +1462,42 @@ export class AppController {
 
         <div class="mt-4 flex flex-col gap-2.5 sm:flex-row">
           <div class="relative flex-1">
-            <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-neutral-400">
-              ${iconSvg('search', 'h-4 w-4')}
+            <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[var(--md-on-surface-variant)]">
+              ${iconSvg('search', 'h-4 w-4', 16)}
             </span>
             <input
               id="province-search-input"
               type="search"
               value="${escapeHtml(this.provinceSearchQuery)}"
               placeholder="Buscar provincia (Madrid, Valencia, Sevilla…)"
-              class="min-h-[46px] w-full rounded-xl border border-neutral-200 bg-white pl-10 pr-4 text-sm text-neutral-950 outline-none focus:border-neutral-900 focus:bg-white dark:border-neutral-800 dark:bg-[#171717] dark:text-neutral-100 dark:focus:border-white dark:focus:bg-[#1f1f1f]"
+              class="md-focus min-h-[48px] w-full rounded-full border border-[var(--md-outline-variant)]/70 bg-[var(--md-surface-container-low)] pl-11 pr-4 text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/80 focus:border-[var(--md-primary)] focus:bg-[var(--md-surface-container-lowest)]"
             />
           </div>
 
           <button
             type="button"
             id="detect-province-gps"
-            class="flex min-h-[46px] shrink-0 items-center justify-center gap-2 rounded-xl bg-neutral-900 px-4 text-sm font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] whitespace-nowrap dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+            class="md-focus md-transition flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full bg-[var(--md-primary)] px-5 text-sm font-semibold text-[var(--md-on-primary)] hover:opacity-92 active:scale-[0.98] whitespace-nowrap"
           >
-            ${iconSvg('locate', `h-4 w-4 ${this.gpsLoading ? 'animate-spin' : ''}`)}
+            ${iconSvg('locate', `h-4 w-4 ${this.gpsLoading ? 'animate-spin' : ''}`, 16)}
             <span>${this.gpsLoading ? 'Localizando…' : 'Detectar por GPS'}</span>
           </button>
         </div>
 
-        <div id="province-list-container" class="native-scroll mt-4 flex-1 overflow-y-auto pb-6"></div>
+        <div id="province-list-container" class="native-scroll mt-4 flex-1 overflow-y-auto pb-2"></div>
       </div>
     `;
 
     this.renderProvinceListOnly();
+
+    if (canDismiss) {
+      this.provinceModalEl.addEventListener('click', (e) => {
+        if (e.target === this.provinceModalEl) {
+          this.showProvinceGate = false;
+          this.renderProvinceGate();
+        }
+      });
+    }
 
     this.provinceModalEl
       .querySelector('#close-province-gate')
@@ -1309,7 +1521,7 @@ export class AppController {
     const btn = this.provinceModalEl?.querySelector('#detect-province-gps');
     if (!btn) return;
     btn.innerHTML = `
-      ${iconSvg('locate', `h-4 w-4 ${this.gpsLoading ? 'animate-spin' : ''}`)}
+      ${iconSvg('locate', `h-4 w-4 ${this.gpsLoading ? 'animate-spin' : ''}`, 16)}
       <span>${this.gpsLoading ? 'Localizando…' : 'Detectar por GPS'}</span>
     `;
   }
@@ -1332,17 +1544,29 @@ export class AppController {
               <button
                 type="button"
                 data-province-id="${p.id}"
-                class="flex min-h-[54px] items-center justify-between rounded-xl border px-4 py-2.5 text-left transition active:scale-[0.99] ${
+                class="md-focus md-transition flex min-h-[56px] items-center justify-between rounded-2xl border px-4 py-2.5 text-left active:scale-[0.99] ${
                   isSelected
-                    ? 'border-neutral-900 bg-neutral-100 dark:border-white dark:bg-neutral-800'
-                    : 'border-neutral-200 bg-white hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-[#171717] dark:hover:border-neutral-700 dark:hover:bg-neutral-800/80'
+                    ? 'border-[var(--md-primary)] bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                    : 'border-[var(--md-outline-variant)]/45 bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
                 }"
               >
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">${escapeHtml(p.name)}</div>
-                  <div class="text-xs text-neutral-500 dark:text-neutral-400 truncate">${escapeHtml(p.ccaa)}</div>
+                  <div class="truncate text-sm font-semibold">${escapeHtml(p.name)}</div>
+                  <div class="truncate text-xs ${
+                    isSelected
+                      ? 'text-[var(--md-on-primary-container)]/80'
+                      : 'text-[var(--md-on-surface-variant)]'
+                  }">${escapeHtml(p.ccaa)}</div>
                 </div>
-                ${iconSvg('chevron-right', 'h-4 w-4 shrink-0 text-neutral-400')}
+                ${iconSvg(
+                  'chevron-right',
+                  `h-4 w-4 shrink-0 ${
+                    isSelected
+                      ? 'text-[var(--md-on-primary-container)]'
+                      : 'text-[var(--md-on-surface-variant)]'
+                  }`,
+                  16
+                )}
               </button>
             `;
           })
@@ -1350,7 +1574,7 @@ export class AppController {
       </div>
       ${
         filtered.length === 0
-          ? `<p class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">No se encontraron provincias con "${escapeHtml(this.provinceSearchQuery)}".</p>`
+          ? `<p class="py-10 text-center text-sm text-[var(--md-on-surface-variant)]">No se encontraron provincias con "${escapeHtml(this.provinceSearchQuery)}".</p>`
           : ''
       }
     `;
@@ -1365,10 +1589,10 @@ export class AppController {
   }
 
   private getPriceTextColorClass(price: number): string {
-    if (!price || this.p30 === 0) return 'text-neutral-950 dark:text-white';
-    if (price <= this.p30) return 'text-neutral-950 dark:text-white';
-    if (price <= this.p75) return 'text-neutral-700 dark:text-neutral-300';
-    return 'text-neutral-500 dark:text-neutral-400';
+    if (!price || this.p30 === 0) return 'text-[var(--md-on-surface)]';
+    if (price <= this.p30) return 'text-[var(--md-primary)]';
+    if (price <= this.p75) return 'text-[var(--md-on-surface)]';
+    return 'text-[var(--md-on-surface-variant)]';
   }
 
   private updateMobileSheetHeader(title: string, meta: string): void {
@@ -1382,12 +1606,14 @@ export class AppController {
     if (!this.activeProvince) {
       this.updateMobileSheetHeader('Selecciona una provincia', '');
       this.sheetBodyEl.innerHTML = `
-        <div class="py-8 text-center">
-          <p class="text-sm text-neutral-600 dark:text-neutral-300">Elige una provincia para empezar a consultar precios.</p>
+        <div class="rounded-[24px] bg-[var(--md-surface-container)] p-6 text-center">
+          <p class="text-sm text-[var(--md-on-surface-variant)]">
+            Elige una provincia para empezar a consultar precios oficiales.
+          </p>
           <button
             type="button"
             id="empty-select-province"
-            class="mt-4 min-h-[44px] rounded-xl bg-neutral-900 px-5 text-sm font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+            class="md-focus md-transition mt-4 min-h-[44px] rounded-full bg-[var(--md-primary)] px-6 text-sm font-semibold text-[var(--md-on-primary)] hover:opacity-92"
           >
             Elegir provincia
           </button>
@@ -1419,25 +1645,26 @@ export class AppController {
   private renderOfflineBannerIfNeeded(): string {
     if (this.dataMode !== 'offline-empty') return '';
     return `
-      <div class="mt-4 rounded-2xl border border-neutral-300 bg-neutral-100 p-4 dark:border-neutral-700 dark:bg-neutral-900">
-        <p class="text-sm font-semibold text-neutral-950 dark:text-neutral-100">
-          Offline · No estás conectado
-        </p>
-        <p class="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+      <div class="mt-3 rounded-2xl border border-[var(--md-warning)]/35 bg-[var(--md-warning-container)] p-4 text-[var(--md-on-warning-container)]">
+        <div class="flex items-center gap-2 text-sm font-semibold">
+          ${iconSvg('warning', 'h-4 w-4 shrink-0', 16)}
+          <span>Offline · Sin conexión</span>
+        </div>
+        <p class="mt-1 text-xs leading-relaxed opacity-90">
           No hay conexión Online ni precios consultados en los últimos 10 minutos para esta provincia.
         </p>
         <div class="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
             data-action="sheet-retry"
-            class="min-h-[44px] rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+            class="md-focus md-transition min-h-[44px] rounded-full bg-[var(--md-primary)] px-4 text-xs font-semibold text-[var(--md-on-primary)] hover:opacity-92"
           >
             Reintentar Online
           </button>
           <button
             type="button"
             data-action="sheet-backup"
-            class="min-h-[44px] rounded-xl border border-neutral-300 bg-white px-4 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700"
+            class="md-focus md-transition min-h-[44px] rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-lowest)] px-4 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]"
           >
             Ver respaldo Offline
           </button>
@@ -1458,30 +1685,29 @@ export class AppController {
 
     this.sheetBodyEl.innerHTML = `
       <div class="space-y-3">
-        <!-- Buscador sin perder el foco ni cambiar a blanco en modo oscuro -->
         <div class="relative">
-          <span class="pointer-events-none absolute inset-y-0 left-3.5 flex items-center text-neutral-400">
-            ${iconSvg('search', 'h-4 w-4')}
+          <span class="pointer-events-none absolute inset-y-0 left-4 flex items-center text-[var(--md-on-surface-variant)]">
+            ${iconSvg('search', 'h-4 w-4', 16)}
           </span>
           <input
             id="station-search-input"
             type="search"
             value="${escapeHtml(this.searchQuery)}"
             placeholder="Buscar municipio, calle o marca…"
-            class="min-h-[44px] w-full rounded-xl border border-neutral-200 bg-neutral-50 pl-10 pr-4 text-sm text-neutral-950 outline-none focus:border-neutral-900 focus:bg-white dark:border-neutral-800 dark:bg-[#0f0f0f] dark:text-neutral-100 dark:focus:border-white dark:focus:bg-[#1c1c1c]"
+            class="md-focus min-h-[46px] w-full rounded-full border border-[var(--md-outline-variant)]/55 bg-[var(--md-surface-container)] pl-11 pr-4 text-sm text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/80 focus:border-[var(--md-primary)] focus:bg-[var(--md-surface-container-lowest)]"
           />
         </div>
 
         ${
           this.userLocation
-            ? `<div class="grid grid-cols-2 gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-[#0f0f0f]">
+            ? `<div class="grid grid-cols-2 gap-1 rounded-full bg-[var(--md-surface-container)] p-1">
                 <button
                   type="button"
                   data-sort="cheapest-near"
-                  class="min-h-[40px] rounded-lg px-2 text-xs font-semibold transition whitespace-nowrap ${
+                  class="md-focus md-transition min-h-[40px] rounded-full px-3 text-xs font-semibold whitespace-nowrap ${
                     this.sortMode === 'cheapest-near'
-                      ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                      : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
+                      ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                      : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                   }"
                 >
                   Más baratas cerca
@@ -1489,10 +1715,10 @@ export class AppController {
                 <button
                   type="button"
                   data-sort="nearest"
-                  class="min-h-[40px] rounded-lg px-2 text-xs font-semibold transition whitespace-nowrap ${
+                  class="md-focus md-transition min-h-[40px] rounded-full px-3 text-xs font-semibold whitespace-nowrap ${
                     this.sortMode === 'nearest'
-                      ? 'bg-white text-neutral-950 shadow-sm dark:bg-neutral-800 dark:text-white'
-                      : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white'
+                      ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                      : 'text-[var(--md-on-surface-variant)] hover:text-[var(--md-on-surface)]'
                   }"
                 >
                   Más cercanas
@@ -1501,10 +1727,10 @@ export class AppController {
             : `<button
                 type="button"
                 data-action="ask-gps"
-                class="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 text-xs font-semibold text-neutral-800 transition hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-800 dark:bg-[#0f0f0f] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:active:bg-neutral-700"
+                class="md-focus md-transition flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-[var(--md-outline-variant)]/60 bg-[var(--md-surface-container-low)] px-4 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)] lg:bg-[var(--md-surface-container)]"
               >
-                ${iconSvg('locate', 'h-4 w-4 text-neutral-900 dark:text-white')}
-                <span>Activar GPS para ver distancia y tiempo en coche</span>
+                ${iconSvg('locate', 'h-4 w-4 text-[var(--md-primary)]', 16)}
+                <span>Activar GPS para ver distancia y tiempo</span>
               </button>`
         }
 
@@ -1583,10 +1809,10 @@ export class AppController {
       ${this.renderOfflineBannerIfNeeded()}
       ${
         this.dataMode === 'loading'
-          ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">Cargando gasolineras…</div>`
+          ? `<div class="py-10 text-center text-sm text-[var(--md-on-surface-variant)]">Cargando gasolineras…</div>`
           : visibleItems.length === 0 && this.dataMode !== 'offline-empty'
-            ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">No hay estaciones disponibles con ${fuelLabel} para esta búsqueda.</div>`
-            : `<div class="divide-y divide-neutral-100 dark:divide-neutral-800">
+            ? `<div class="py-10 text-center text-sm text-[var(--md-on-surface-variant)]">No hay estaciones disponibles con ${fuelLabel} para esta búsqueda.</div>`
+            : `<div class="divide-y divide-[var(--md-outline-variant)]/35">
                 ${visibleItems
                   .map((item) => {
                     const st = item.station;
@@ -1599,17 +1825,17 @@ export class AppController {
                       <button
                         type="button"
                         data-station-id="${escapeHtml(st.id)}"
-                        class="flex min-h-[64px] w-full items-center justify-between gap-3 py-3 text-left transition hover:bg-neutral-50 active:bg-neutral-100 dark:hover:bg-neutral-800/70 dark:active:bg-neutral-800"
+                        class="md-focus md-transition flex min-h-[68px] w-full items-center justify-between gap-3 rounded-xl px-2 py-3 text-left hover:bg-[var(--md-surface-container-high)]/70 active:bg-[var(--md-surface-container-highest)]"
                       >
                         <div class="min-w-0 flex-1">
                           <div class="flex items-center gap-1.5">
-                            <span class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">${escapeHtml(st.brand)}</span>
-                            ${isFav ? `<span class="text-neutral-900 dark:text-white shrink-0">${iconSvg('star-filled', 'h-3.5 w-3.5')}</span>` : ''}
+                            <span class="truncate text-sm font-semibold text-[var(--md-on-surface)]">${escapeHtml(st.brand)}</span>
+                            ${isFav ? `<span class="shrink-0 text-[var(--md-primary)]">${iconSvg('star-filled', 'h-3.5 w-3.5', 14)}</span>` : ''}
                           </div>
-                          <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                          <p class="mt-0.5 truncate text-xs text-[var(--md-on-surface-variant)]">
                             ${escapeHtml(st.address)} · ${escapeHtml(st.locality || st.municipality)}
                           </p>
-                          <p class="mt-0.5 text-xs font-medium text-neutral-600 dark:text-neutral-300 tabular-nums">
+                          <p class="mt-0.5 text-xs font-medium text-[var(--md-secondary)] tabular-nums">
                             ${distMeta}
                           </p>
                         </div>
@@ -1617,7 +1843,7 @@ export class AppController {
                           <span class="font-mono-num text-base font-bold ${this.getPriceTextColorClass(item.price)}">
                             ${formatPrice(item.price)}
                           </span>
-                          <div class="text-[11px] text-neutral-400 dark:text-neutral-500">por litro</div>
+                          <div class="text-[11px] text-[var(--md-on-surface-variant)]">por litro</div>
                         </div>
                       </button>
                     `;
@@ -1625,9 +1851,6 @@ export class AppController {
                   .join('')}
               </div>`
       }
-      <p class="hidden pt-4 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500 lg:block">
-        Combustible by XivIoT · Datos oficiales MITECO
-      </p>
       ${this.renderSheetFooter()}
     `;
 
@@ -1657,16 +1880,16 @@ export class AppController {
       <div class="space-y-3">
         ${
           sorted.length > 0
-            ? `<div class="flex items-baseline justify-between border-b border-neutral-200 pb-3 dark:border-neutral-800">
+            ? `<div class="flex items-end justify-between gap-4 rounded-[24px] bg-[var(--md-primary-container)] px-5 py-4 text-[var(--md-on-primary-container)]">
                 <div>
-                  <span class="text-xs text-neutral-500 dark:text-neutral-400">Mejor precio en ${escapeHtml(this.activeProvince?.name || '')}</span>
-                  <div class="font-mono-num text-2xl font-bold text-neutral-950 dark:text-white">
+                  <span class="text-xs font-medium opacity-85">Mejor precio · ${escapeHtml(this.activeProvince?.name || '')}</span>
+                  <div class="font-mono-num mt-0.5 text-2xl font-bold tracking-tight">
                     ${formatPrice(sorted[0].prices[this.activeFuel])}
                   </div>
                 </div>
                 <div class="text-right">
-                  <span class="text-xs text-neutral-500 dark:text-neutral-400">Media provincial</span>
-                  <div class="font-mono-num text-sm font-semibold text-neutral-700 dark:text-neutral-300">
+                  <span class="text-xs font-medium opacity-80">Media provincial</span>
+                  <div class="font-mono-num mt-0.5 text-sm font-semibold">
                     ${formatPrice(avg)}
                   </div>
                 </div>
@@ -1678,10 +1901,10 @@ export class AppController {
 
         ${
           this.dataMode === 'loading'
-            ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">Calculando ranking…</div>`
+            ? `<div class="py-10 text-center text-sm text-[var(--md-on-surface-variant)]">Calculando ranking…</div>`
             : top.length === 0 && this.dataMode !== 'offline-empty'
-              ? `<div class="py-10 text-center text-sm text-neutral-500 dark:text-neutral-400">Sin datos de ${fuelLabel} en esta provincia.</div>`
-              : `<div class="divide-y divide-neutral-100 dark:divide-neutral-800">
+              ? `<div class="py-10 text-center text-sm text-[var(--md-on-surface-variant)]">Sin datos de ${fuelLabel} en esta provincia.</div>`
+              : `<div class="divide-y divide-[var(--md-outline-variant)]/35">
                   ${top
                     .map((st, idx) => {
                       const price = st.prices[this.activeFuel];
@@ -1692,21 +1915,25 @@ export class AppController {
                         <button
                           type="button"
                           data-station-id="${escapeHtml(st.id)}"
-                          class="flex min-h-[62px] w-full items-center gap-3 py-3 text-left transition hover:bg-neutral-50 active:bg-neutral-100 dark:hover:bg-neutral-800/70 dark:active:bg-neutral-800"
+                          class="md-focus md-transition flex min-h-[64px] w-full items-center gap-3 rounded-xl px-2 py-3 text-left hover:bg-[var(--md-surface-container-high)]/70 active:bg-[var(--md-surface-container-highest)]"
                         >
-                          <span class="font-mono-num w-7 shrink-0 text-sm font-bold text-neutral-400 dark:text-neutral-500">
+                          <span class="font-mono-num w-7 shrink-0 text-sm font-semibold ${
+                            idx < 3
+                              ? 'text-[var(--md-primary)]'
+                              : 'text-[var(--md-on-surface-variant)]'
+                          }">
                             ${String(idx + 1).padStart(2, '0')}.
                           </span>
                           <div class="min-w-0 flex-1">
-                            <div class="text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">
+                            <div class="truncate text-sm font-semibold text-[var(--md-on-surface)]">
                               ${escapeHtml(st.brand)}
                             </div>
-                            <p class="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400 truncate">
+                            <p class="mt-0.5 truncate text-xs text-[var(--md-on-surface-variant)]">
                               ${escapeHtml(st.address)} · ${escapeHtml(st.municipality || st.locality)}
                             </p>
                             ${
                               distKm !== null
-                                ? `<p class="mt-0.5 text-xs text-neutral-600 dark:text-neutral-300 tabular-nums">${formatDistance(distKm)} · ~${estimateDriveMinutes(distKm)} min</p>`
+                                ? `<p class="mt-0.5 text-xs font-medium text-[var(--md-secondary)] tabular-nums">${formatDistance(distKm)} · ~${estimateDriveMinutes(distKm)} min</p>`
                                 : ''
                             }
                           </div>
@@ -1719,9 +1946,6 @@ export class AppController {
                     .join('')}
                 </div>`
         }
-        <p class="hidden pt-2 text-center text-[11px] font-medium text-neutral-400 dark:text-neutral-500 lg:block">
-          Combustible by XivIoT · Datos oficiales MITECO
-        </p>
         ${this.renderSheetFooter()}
       </div>
     `;
@@ -1742,13 +1966,13 @@ export class AppController {
 
     if (this.favorites.length === 0) {
       this.sheetBodyEl.innerHTML = `
-        <div class="py-10 text-center">
-          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
-            ${iconSvg('star', 'h-6 w-6')}
+        <div class="rounded-[24px] bg-[var(--md-surface-container)] px-6 py-10 text-center">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]">
+            ${iconSvg('star', 'h-6 w-6', 24)}
           </div>
-          <h3 class="mt-3 text-base font-semibold text-neutral-950 dark:text-neutral-100">Sin favoritas todavía</h3>
-          <p class="mx-auto mt-1 max-w-xs text-sm text-neutral-500 dark:text-neutral-400">
-            Abre cualquier gasolinera del mapa y guárdala como <strong>Casa</strong>, <strong>Trabajo</strong>, <strong>Uni</strong> o una etiqueta propia para ver sus precios al instante.
+          <h3 class="mt-3 text-base font-semibold text-[var(--md-on-surface)]">Sin favoritas todavía</h3>
+          <p class="mx-auto mt-1.5 max-w-xs text-sm text-[var(--md-on-surface-variant)]">
+            Abre cualquier gasolinera del mapa y guárdala como <strong class="text-[var(--md-on-surface)]">Casa</strong>, <strong class="text-[var(--md-on-surface)]">Trabajo</strong>, <strong class="text-[var(--md-on-surface)]">Uni</strong> o una etiqueta propia.
           </p>
         </div>
         ${this.renderSheetFooter()}
@@ -1776,43 +2000,43 @@ export class AppController {
         : null;
 
       return `
-        <div class="flex min-h-[72px] items-center justify-between gap-2 py-3">
+        <div class="flex min-h-[72px] items-center justify-between gap-2 rounded-xl px-2 py-3 hover:bg-[var(--md-surface-container-high)]/60">
           <button
             type="button"
             data-fav-open="${escapeHtml(fav.id)}"
-            class="min-w-0 flex-1 rounded-lg py-1 text-left transition hover:bg-neutral-50 dark:hover:bg-neutral-800/70"
+            class="md-focus min-w-0 flex-1 rounded-lg py-0.5 text-left"
           >
-            <div class="flex items-center gap-2 text-xs font-semibold text-neutral-900 dark:text-white">
-              <span class="grayscale">${escapeHtml(fav.tag)}</span>
+            <div class="flex items-center gap-1.5 text-xs font-medium text-[var(--md-on-surface-variant)]">
+              <span class="font-semibold text-[var(--md-primary)]">${escapeHtml(fav.tag)}</span>
               <span aria-hidden="true">·</span>
-              <span class="text-neutral-500 dark:text-neutral-400">${statusLabel}</span>
+              <span>${statusLabel}</span>
             </div>
-            <div class="mt-0.5 text-sm font-semibold text-neutral-950 dark:text-neutral-100 truncate">
+            <div class="mt-0.5 truncate text-sm font-semibold text-[var(--md-on-surface)]">
               ${escapeHtml(st.brand)}
             </div>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400 truncate">
+            <p class="truncate text-xs text-[var(--md-on-surface-variant)]">
               ${escapeHtml(st.address)} · ${escapeHtml(st.municipality || st.locality)}${
                 distKm !== null ? ` · ${formatDistance(distKm)}` : ''
               }
             </p>
           </button>
 
-          <div class="flex items-center gap-2 shrink-0">
+          <div class="flex shrink-0 items-center gap-1.5">
             <div class="text-right">
               ${
                 typeof price === 'number'
-                  ? `<div class="font-mono-num text-base font-bold text-neutral-950 dark:text-white">${formatPrice(price)}</div>
-                     <div class="text-[11px] text-neutral-400 dark:text-neutral-500">${fuelLabel}</div>`
-                  : `<div class="text-xs font-medium text-neutral-400">Sin ${fuelLabel}</div>`
+                  ? `<div class="font-mono-num text-base font-bold text-[var(--md-on-surface)]">${formatPrice(price)}</div>
+                     <div class="text-[11px] text-[var(--md-on-surface-variant)]">${fuelLabel}</div>`
+                  : `<div class="text-xs font-medium text-[var(--md-on-surface-variant)]">Sin ${fuelLabel}</div>`
               }
             </div>
             <button
               type="button"
               data-fav-remove="${escapeHtml(fav.id)}"
               aria-label="Quitar de favoritas"
-              class="flex h-11 w-11 items-center justify-center rounded-xl text-neutral-400 hover:bg-neutral-100 hover:text-neutral-950 dark:hover:bg-neutral-800 dark:hover:text-white"
+              class="md-focus md-transition flex h-11 w-11 items-center justify-center rounded-full text-[var(--md-on-surface-variant)] hover:bg-[var(--md-error-container)] hover:text-[var(--md-on-error-container)]"
             >
-              ${iconSvg('trash', 'h-4 w-4')}
+              ${iconSvg('trash', 'h-4 w-4', 16)}
             </button>
           </div>
         </div>
@@ -1822,10 +2046,10 @@ export class AppController {
     this.sheetBodyEl.innerHTML = `
       <div class="space-y-4">
         <div>
-          <h3 class="text-xs font-semibold tracking-tight text-neutral-500 dark:text-neutral-400">
+          <h3 class="px-2 text-xs font-semibold text-[var(--md-on-surface-variant)]">
             Tus ${keyThree.length === 1 ? 'estación clave' : `${keyThree.length} gasolineras clave`} · ${fuelLabel}
           </h3>
-          <div class="mt-1 divide-y divide-neutral-100 dark:divide-neutral-800">
+          <div class="mt-1 divide-y divide-[var(--md-outline-variant)]/35">
             ${keyThree.map(renderFavRow).join('')}
           </div>
         </div>
@@ -1833,10 +2057,10 @@ export class AppController {
         ${
           others.length > 0
             ? `<div>
-                <h3 class="text-xs font-semibold tracking-tight text-neutral-500 dark:text-neutral-400">
+                <h3 class="px-2 text-xs font-semibold text-[var(--md-on-surface-variant)]">
                   Más guardadas
                 </h3>
-                <div class="mt-1 divide-y divide-neutral-100 dark:divide-neutral-800">
+                <div class="mt-1 divide-y divide-[var(--md-outline-variant)]/35">
                   ${others.map(renderFavRow).join('')}
                 </div>
               </div>`
@@ -1936,26 +2160,23 @@ export class AppController {
         subida: {
           label: 'Subida prevista',
           icon: 'trend-up' as const,
-          badge:
-            'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950',
-          border:
-            'border-neutral-300 bg-neutral-100/80 dark:border-neutral-700 dark:bg-neutral-800/70',
+          surface: 'bg-[var(--md-error-container)]/65 border-[var(--md-error)]/25',
+          chip: 'text-[var(--md-on-error-container)]',
+          delta: 'text-[var(--md-error)]',
         },
         bajada: {
           label: 'Bajada prevista',
           icon: 'trend-down' as const,
-          badge:
-            'bg-neutral-200 text-neutral-950 dark:bg-neutral-700 dark:text-white',
-          border:
-            'border-neutral-200 bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900/70',
+          surface: 'bg-[var(--md-success-container)]/75 border-[var(--md-success)]/25',
+          chip: 'text-[var(--md-on-success-container)]',
+          delta: 'text-[var(--md-success)]',
         },
         estable: {
           label: 'Precio estable',
           icon: 'trend-flat' as const,
-          badge:
-            'bg-neutral-100 text-neutral-800 ring-1 ring-neutral-300 dark:bg-neutral-800 dark:text-neutral-200 dark:ring-neutral-700',
-          border:
-            'border-neutral-200 bg-neutral-50/70 dark:border-neutral-800 dark:bg-[#0f0f0f]',
+          surface: 'bg-[var(--md-secondary-container)]/70 border-[var(--md-outline-variant)]/45',
+          chip: 'text-[var(--md-on-secondary-container)]',
+          delta: 'text-[var(--md-secondary)]',
         },
       };
 
@@ -1998,8 +2219,10 @@ export class AppController {
         .map(({ row, text }) => {
           const isCurrent = row.key === this.activeFuel;
           return `<div class="flex items-center justify-between text-xs ${
-            isCurrent ? 'font-semibold text-neutral-950 dark:text-white' : 'text-neutral-600 dark:text-neutral-400'
-          }"><span>${row.label}</span><span class="font-mono-num font-semibold text-neutral-950 dark:text-neutral-100">${text}</span></div>`;
+            isCurrent
+              ? 'font-semibold text-[var(--md-on-surface)]'
+              : 'text-[var(--md-on-surface-variant)]'
+          }"><span>${row.label}</span><span class="font-mono-num font-semibold text-[var(--md-on-surface)]">${text}</span></div>`;
         });
 
       const rawMarketPct = this.predictionData?.variacion_mercado_7d_pct;
@@ -2009,32 +2232,31 @@ export class AppController {
           : 0;
 
       return `
-        <div class="rounded-2xl border p-3.5 ${meta.border}">
+        <div class="rounded-[24px] border p-4 ${meta.surface}">
           <div class="flex items-center justify-between gap-2">
-            <div class="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold ${meta.badge}">
-              ${iconSvg(meta.icon, 'h-3.5 w-3.5')}
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold ${meta.chip}">
+              ${iconSvg(meta.icon, 'h-4 w-4 shrink-0', 16)}
               <span>${meta.label} · 7 días</span>
             </div>
-            <span class="font-mono-num text-xs font-bold text-neutral-900 dark:text-neutral-100">
+            <span class="font-mono-num text-xs font-bold ${meta.delta}">
               ${deltaStr}
             </span>
           </div>
 
-          <p class="mt-2 text-xs font-medium leading-relaxed text-neutral-800 dark:text-neutral-200">
+          <p class="mt-2 text-xs font-medium leading-relaxed text-[var(--md-on-surface)]">
             ${escapeHtml(effectiveMessage)}
           </p>
 
           ${
             rangeRows.length > 0
-              ? `<div class="mt-2.5 space-y-1 border-t border-neutral-200 pt-2 dark:border-white/10">
+              ? `<div class="mt-3 space-y-1.5 border-t border-[var(--md-outline-variant)]/40 pt-2.5">
                   ${rangeRows.join('')}
                 </div>`
               : ''
           }
 
-          <div class="mt-2 flex items-center justify-between text-[11px] text-neutral-500 dark:text-neutral-400">
-            <span>${confLabel}</span>
-            <span>Mercado 7d: ${marketPct >= 0 ? '+' : ''}${marketPct.toFixed(2).replace('.', ',')}%</span>
+          <div class="mt-2.5 flex items-center justify-between text-[11px] text-[var(--md-on-surface-variant)]">
+            <span>${confLabel} · Mercado 7d: ${marketPct >= 0 ? '+' : ''}${marketPct.toFixed(2).replace('.', ',')}%</span>
           </div>
         </div>
       `;
@@ -2083,54 +2305,49 @@ export class AppController {
           <button
             type="button"
             id="detail-back-btn"
-            class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-2 text-sm font-semibold text-neutral-700 transition hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            class="md-focus md-transition flex min-h-[44px] items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-[var(--md-on-surface-variant)] hover:bg-[var(--md-surface-container-high)] hover:text-[var(--md-on-surface)]"
           >
-            ${iconSvg('arrow-left', 'h-4 w-4')}
+            ${iconSvg('arrow-left', 'h-4 w-4', 16)}
             <span>Volver</span>
           </button>
 
           <button
             type="button"
             id="detail-fav-toggle"
-            class="flex min-h-[44px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition ${
+            class="md-focus md-transition flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold ${
               isFav
-                ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
-                : 'border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700'
+                ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                : 'border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
             }"
           >
-            ${iconSvg(isFav ? 'star-filled' : 'star', 'h-4 w-4')}
-            <span class="grayscale">${isFav ? `Guardada · ${escapeHtml(fav!.tag)}` : 'Guardar favorita'}</span>
+            ${iconSvg(isFav ? 'star-filled' : 'star', 'h-4 w-4', 16)}
+            <span>${isFav ? `Guardada · ${escapeHtml(fav!.tag)}` : 'Guardar favorita'}</span>
           </button>
         </div>
 
-        <div>
-          <h2 class="text-xl font-bold tracking-tight text-neutral-950 dark:text-white">
+        <div class="px-1">
+          <h2 class="text-xl font-bold tracking-tight text-[var(--md-on-surface)]">
             ${escapeHtml(station.brand)}
           </h2>
-          <p class="mt-1 flex items-start gap-1.5 text-sm text-neutral-600 dark:text-neutral-300">
-            ${iconSvg('map-pin', 'mt-0.5 h-4 w-4 shrink-0 text-neutral-400')}
+          <p class="mt-1 flex items-start gap-1.5 text-sm text-[var(--md-on-surface-variant)]">
+            ${iconSvg('map-pin', 'mt-0.5 h-4 w-4 shrink-0 text-[var(--md-primary)]', 16)}
             <span>${escapeHtml(station.address)} · ${escapeHtml(station.locality || station.municipality)}${station.cp ? ` (${escapeHtml(station.cp)})` : ''}</span>
           </p>
-          <div class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
-            <span class="inline-flex items-center gap-1 ${is24h ? 'font-semibold text-neutral-950 dark:text-white' : ''}">
-              ${iconSvg('clock', 'h-3.5 w-3.5')}
-              ${escapeHtml(scheduleLabel)}
-            </span>
-            ${
+          <p class="mt-1.5 text-xs text-[var(--md-on-surface-variant)] tabular-nums">
+            <span class="${is24h ? 'font-semibold text-[var(--md-primary)]' : ''}">${escapeHtml(scheduleLabel)}</span>${
               distKm !== null
-                ? `<span aria-hidden="true">·</span>
-                   <span class="font-medium tabular-nums">${formatDistance(distKm)} · ~${estimateDriveMinutes(distKm)} min en coche</span>`
+                ? ` · ${formatDistance(distKm)} · ~${estimateDriveMinutes(distKm)} min en coche`
                 : ''
             }
-          </div>
+          </p>
         </div>
 
         <!-- Etiquetas rápidas de favorita -->
-        <div class="rounded-2xl border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-[#0f0f0f]">
-          <div class="text-xs font-semibold text-neutral-600 dark:text-neutral-300">
+        <div class="rounded-[24px] bg-[var(--md-surface-container)] p-4">
+          <div class="text-xs font-semibold text-[var(--md-on-surface-variant)]">
             Etiqueta rápida en Favoritas
           </div>
-          <div class="mt-2 flex flex-wrap gap-1.5">
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
             ${QUICK_FAVORITE_TAGS.map((tag) => {
               const plain = tag.replace(/^[^\s]+\s+/, '');
               const activeTag = fav?.tag === tag || fav?.tag === plain;
@@ -2138,10 +2355,10 @@ export class AppController {
                 <button
                   type="button"
                   data-quick-tag="${escapeHtml(tag)}"
-                  class="min-h-[40px] rounded-xl px-3.5 text-xs font-semibold transition grayscale ${
+                  class="md-focus md-transition min-h-[40px] rounded-full px-3.5 text-xs font-semibold ${
                     activeTag
-                      ? 'bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200'
-                      : 'border border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 active:bg-neutral-200 dark:border-neutral-700 dark:bg-[#171717] dark:text-neutral-200 dark:hover:bg-neutral-800 dark:active:bg-neutral-700'
+                      ? 'bg-[var(--md-primary)] text-[var(--md-on-primary)]'
+                      : 'border border-[var(--md-outline-variant)]/60 bg-[var(--md-surface-container-low)] text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]'
                   }"
                 >
                   ${escapeHtml(tag)}
@@ -2149,18 +2366,18 @@ export class AppController {
               `;
             }).join('')}
           </div>
-          <form id="custom-tag-form" class="mt-2 flex gap-2">
+          <form id="custom-tag-form" class="mt-2.5 flex gap-2">
             <input
               id="custom-tag-input"
               type="text"
               maxlength="24"
               value="${escapeHtml(this.customTagDraft)}"
               placeholder="Etiqueta personalizada (ej. Pueblo)…"
-              class="min-h-[42px] flex-1 rounded-xl border border-neutral-200 bg-white px-3 text-xs text-neutral-950 outline-none focus:border-neutral-900 focus:bg-white dark:border-neutral-700 dark:bg-[#171717] dark:text-neutral-100 dark:focus:border-white dark:focus:bg-[#1f1f1f]"
+              class="md-focus min-h-[44px] flex-1 rounded-full border border-[var(--md-outline-variant)]/60 bg-[var(--md-surface-container-lowest)] px-4 text-xs text-[var(--md-on-surface)] placeholder:text-[var(--md-on-surface-variant)]/75 focus:border-[var(--md-primary)]"
             />
             <button
               type="submit"
-              class="min-h-[42px] shrink-0 rounded-xl bg-neutral-900 px-3.5 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+              class="md-focus md-transition min-h-[44px] shrink-0 rounded-full bg-[var(--md-primary)] px-4 text-xs font-semibold text-[var(--md-on-primary)] hover:opacity-92 active:scale-[0.98]"
             >
               Guardar
             </button>
@@ -2171,12 +2388,12 @@ export class AppController {
 
         <!-- Tabla completa de carburantes -->
         <div>
-          <h3 class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+          <h3 class="px-1 text-xs font-semibold text-[var(--md-on-surface-variant)]">
             Todos los carburantes disponibles
           </h3>
-          <div class="mt-2 overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
+          <div class="mt-2 overflow-hidden rounded-[24px] border border-[var(--md-outline-variant)]/40 bg-[var(--md-surface-container-low)]">
             <table class="w-full text-left text-sm">
-              <tbody class="divide-y divide-neutral-100 dark:divide-neutral-800">
+              <tbody class="divide-y divide-[var(--md-outline-variant)]/30">
                 ${availableFuels
                   .map((meta) => {
                     const price = station.prices[meta.key];
@@ -2184,20 +2401,14 @@ export class AppController {
                     return `
                       <tr class="${
                         isActiveFuel
-                          ? 'bg-neutral-100 dark:bg-neutral-800'
-                          : 'bg-white dark:bg-[#171717]'
+                          ? 'bg-[var(--md-primary-container)] text-[var(--md-on-primary-container)]'
+                          : 'text-[var(--md-on-surface)]'
                       }">
-                        <td class="px-3.5 py-2.5 font-medium ${
-                          isActiveFuel
-                            ? 'font-semibold text-neutral-950 dark:text-white'
-                            : 'text-neutral-700 dark:text-neutral-300'
-                        }">
+                        <td class="px-4 py-3 ${isActiveFuel ? 'font-semibold' : 'font-medium text-[var(--md-on-surface-variant)]'}">
                           ${escapeHtml(meta.label)}
                         </td>
-                        <td class="font-mono-num px-3.5 py-2.5 text-right font-bold ${
-                          isActiveFuel
-                            ? 'text-neutral-950 dark:text-white'
-                            : 'text-neutral-800 dark:text-neutral-200'
+                        <td class="font-mono-num px-4 py-3 text-right font-bold ${
+                          isActiveFuel ? 'text-[var(--md-on-primary-container)]' : 'text-[var(--md-on-surface)]'
                         }">
                           ${formatPrice(price)}
                         </td>
@@ -2216,9 +2427,9 @@ export class AppController {
             href="${mapsUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-neutral-900 px-3 text-xs font-semibold text-white transition hover:bg-neutral-800 active:scale-[0.98] dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200"
+            class="md-focus md-transition flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-[var(--md-primary)] px-4 text-xs font-semibold text-[var(--md-on-primary)] hover:opacity-92 active:scale-[0.98]"
           >
-            ${iconSvg('navigation', 'h-4 w-4')}
+            ${iconSvg('navigation', 'h-4 w-4', 16)}
             <span>Cómo llegar</span>
           </a>
 
@@ -2226,19 +2437,19 @@ export class AppController {
             href="${whatsappUrl}"
             target="_blank"
             rel="noopener noreferrer"
-            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:active:bg-neutral-600"
+            class="md-focus md-transition flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]"
           >
-            ${iconSvg('share', 'h-4 w-4 text-neutral-900 dark:text-white')}
+            ${iconSvg('share', 'h-4 w-4 text-[var(--md-primary)]', 16)}
             <span>WhatsApp</span>
           </a>
 
           <button
             type="button"
             id="copy-station-link"
-            class="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 text-xs font-semibold text-neutral-900 transition hover:bg-neutral-50 active:bg-neutral-100 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700 dark:active:bg-neutral-600"
+            class="md-focus md-transition flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-[var(--md-outline-variant)] bg-[var(--md-surface-container-low)] px-4 text-xs font-semibold text-[var(--md-on-surface)] hover:bg-[var(--md-surface-container-high)]"
           >
-            ${iconSvg(this.linkCopiedId === station.id ? 'check' : 'copy', 'h-4 w-4')}
-            <span>${this.linkCopiedId === station.id ? 'Copiado' : 'Copiar enlace'}</span>
+            ${iconSvg(this.linkCopiedId === station.id ? 'check' : 'copy', 'h-4 w-4', 16)}
+            <span>${this.linkCopiedId === station.id ? 'Copiado' : 'Copiar'}</span>
           </button>
         </div>
         ${this.renderSheetFooter()}
